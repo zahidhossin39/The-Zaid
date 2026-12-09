@@ -1,0 +1,328 @@
+---
+// The Download button, a one-line caveat for the visitor's OS under it, and
+// the other platforms. Ships pointing at the GitHub releases page;
+// src/scripts/sky-release.ts swaps in the right file for the visitor's OS,
+// or "Send the link to my computer" on a phone (Sky Shot is desktop-only).
+// After a click on a real file, the release script puts "Your download has
+// started" and three steps for that OS in [data-sky-done], in place of the caveat.
+import { siApple, siLinux } from "simple-icons";
+import { ALL_RELEASES_URL, ISSUES_URL, RELEASES_URL, SOURCE_URL, detectOS, isPhone } from "../../scripts/sky-release";
+
+interface Props {
+  size?: "xl" | "md";
+  /** the hero marks its button for the navbar (the Download pill shows once it scrolls away) */
+  hero?: boolean;
+}
+const { size = "xl", hero = false } = Astro.props;
+const WIN = "M3 5.1 10.4 4v7.3H3V5.1Zm8.3-1.2L21 2.5v8.8h-9.7V3.9ZM3 12.6h7.4v7.3L3 18.8v-6.2Zm8.3 0H21v8.8l-9.7-1.4v-7.4Z";
+// Mark the visitor's OS before first paint, so the right caveat is there from
+// the start instead of pushing the page down a moment later.
+const early = `(function(){var r=document.documentElement;if(!r.dataset.skyOs)try{var o=(${detectOS.toString()})();r.dataset.skyOs=o||"unknown";if((${isPhone.toString()})(o))r.dataset.skyPhone=""}catch(e){}})()`;
+---
+
+<script is:inline set:html={early}></script>
+<div class={`skydl skydl--${size}`} data-sky-scope>
+  <a class="skydl-btn" href={RELEASES_URL} data-sky-main data-magnetic {...(hero ? { "data-hero-cta": "" } : {})}>
+    <span class="skydl-glow" aria-hidden="true"></span>
+    <span class="skydl-icon" aria-hidden="true">
+      <svg class="os os-windows" viewBox="0 0 24 24"><path d={WIN} /></svg>
+      <svg class="os os-mac" viewBox="0 0 24 24"><path d={siApple.path} /></svg>
+      <svg class="os os-linux" viewBox="0 0 24 24"><path d={siLinux.path} /></svg>
+      <!-- no OS known (JS off, a Chromebook): a capture frame, the app's own gesture -->
+      <svg class="os os-any" viewBox="0 0 24 24"><path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15" /></svg>
+      <svg class="os os-share" viewBox="0 0 24 24"><path d="M12 15V3m0 0L8 7m4-4 4 4M8 11H6.5A1.5 1.5 0 0 0 5 12.5v7A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5H16" /></svg>
+    </span>
+    <span class="skydl-text">
+      <span class="skydl-label" data-sky-os-label>Download Sky Shot</span>
+      <span class="skydl-meta" data-sky-meta>Windows, Mac and Linux</span>
+    </span>
+    <span class="skydl-arrow" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M12 4v14m0 0-6-6m6 6 6-6" /></svg>
+    </span>
+  </a>
+
+  <!-- after a click on a real file: "Your download has started" and the next steps -->
+  <div class="skydl-done" data-sky-done hidden></div>
+  <!-- announcements: heard, never in the way -->
+  <p class="skydl-status" data-sky-status role="status"></p>
+
+  <!-- one line under the button: free and open source, then the one thing to know on this OS -->
+  <p class="skydl-caveats" data-sky-done-hide>
+    <span class="skydl-oss">Free and <a href={SOURCE_URL} target="_blank" rel="noopener noreferrer">open source (MIT)</a>.</span>{" "}
+    <span class="skydl-caveat skydl-caveat--windows">Not code-signed yet, so Windows may warn you: choose <b>More info</b>, then <b>Run anyway</b>. <a href="#install-windows">Install notes</a></span>
+    <span class="skydl-caveat skydl-caveat--mac"><span class="skydl-early">Early</span> One build for Apple Silicon and
+      Intel. Not notarized yet, so macOS asks you to choose <b>Open Anyway</b> once, unless you use Homebrew. <a href="#install-mac">Install notes</a></span>
+    <span class="skydl-caveat skydl-caveat--linux"><span class="skydl-early">Early</span> x86_64. The install command
+      picks the .deb, .rpm or AppImage for you. <a href="#install-linux">Install notes</a></span>
+    <span class="skydl-caveat skydl-caveat--any">Before you install, read <a href="#install">the notes for your system</a>.</span>
+  </p>
+
+  <div class="skydl-others">
+    <span class="skydl-others-label">Also for</span>
+    <ul data-sky-others>
+      <li><a href={RELEASES_URL}>Windows, Mac and Linux on GitHub</a></li>
+    </ul>
+  </div>
+
+  <!-- phones: Sky Shot is a desktop app, so the page sends itself to a computer -->
+  <div class="skydl-phone">
+    <p class="skydl-note">Sky Shot is a desktop app for Windows, Mac and Linux. There's no phone version.</p>
+    <ul>
+      <li><a href={ALL_RELEASES_URL} target="_blank" rel="noopener noreferrer">All downloads on GitHub</a></li>
+      <li><a href={ISSUES_URL} target="_blank" rel="noopener noreferrer">Questions? Ask on GitHub</a></li>
+    </ul>
+  </div>
+</div>
+
+<style>
+  .skydl { display: flex; flex-direction: column; align-items: center; gap: 1.05rem; }
+
+  .skydl-btn {
+    --mx: 50%;
+    --my: 50%;
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+    max-width: 100%;
+    padding: 0.85rem 1.1rem 0.85rem 0.9rem;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #ffc867 0%, var(--sky-amber) 55%, #f59e2f 100%);
+    color: #1b1104;
+    text-decoration: none;
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.35) inset,
+      0 -2px 0 rgba(120, 60, 0, 0.18) inset,
+      0 12px 40px -10px rgba(255, 170, 60, 0.7),
+      0 0 120px -24px rgba(255, 181, 60, 0.65);
+    transition: box-shadow 0.4s ease, transform 0.3s cubic-bezier(.2, .8, .2, 1);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .skydl--xl .skydl-btn { padding: 1rem 1.4rem 1rem 1rem; gap: 1.15rem; }
+  .skydl-btn:hover {
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.5) inset,
+      0 -2px 0 rgba(120, 60, 0, 0.18) inset,
+      0 16px 50px -8px rgba(255, 170, 60, 0.85),
+      0 0 180px -12px rgba(255, 181, 60, 0.75);
+  }
+  .skydl-btn:active { transform: translateY(1px); }
+  .skydl-btn:focus-visible { outline: 2px solid var(--sky-amber); outline-offset: 5px; }
+
+  .skydl-glow {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: radial-gradient(160px circle at var(--mx) var(--my), rgba(255, 250, 235, 0.75), transparent 60%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .skydl-btn:hover .skydl-glow { opacity: 1; }
+
+  .skydl-icon {
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 50%;
+    background: #10202b;
+    color: var(--sky-amber);
+    flex: none;
+  }
+  .skydl--xl .skydl-icon { width: 3.1rem; height: 3.1rem; }
+  .skydl-icon svg { width: 46%; height: 46%; fill: currentColor; }
+  .skydl-icon .os { display: none; }
+  .skydl-icon :is(.os-any, .os-share) { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  :global(html[data-sky-os="windows"]:not([data-sky-phone])) .skydl-icon .os-windows,
+  :global(html[data-sky-os="mac"]:not([data-sky-phone])) .skydl-icon .os-mac,
+  :global(html[data-sky-os="linux"]:not([data-sky-phone])) .skydl-icon .os-linux,
+  :global(html[data-sky-phone]) .skydl-icon .os-share { display: block; }
+  :global(html:not([data-sky-os="windows"]):not([data-sky-os="mac"]):not([data-sky-os="linux"]):not([data-sky-phone])) .skydl-icon .os-any { display: block; }
+  /* "Send the link" downloads nothing: no down arrow */
+  :global(html[data-sky-phone]) .skydl-btn .skydl-arrow { display: none; }
+
+  .skydl-text { display: flex; flex-direction: column; text-align: left; line-height: 1.15; min-width: 0; }
+  .skydl-label { font-family: "Inter Tight", var(--font-sans); font-weight: 700; font-size: 1.05rem; letter-spacing: -0.01em; }
+  .skydl--xl .skydl-label { font-size: clamp(1.1rem, 2.4vw, 1.3rem); }
+  .skydl-meta { margin-top: 0.3rem; font-family: var(--font-mono); font-size: 0.8125rem; letter-spacing: 0; color: #3b2706; }
+
+  .skydl-arrow {
+    display: grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    margin-left: 0.2rem;
+    border-radius: 50%;
+    border: 1.5px solid rgba(27, 17, 4, 0.35);
+    overflow: hidden;
+    flex: none;
+  }
+  .skydl-arrow svg { width: 1.05rem; height: 1.05rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .skydl-btn:hover .skydl-arrow svg { animation: skydl-drop 0.9s cubic-bezier(.7, 0, .2, 1) 2; }
+  }
+  @keyframes skydl-drop {
+    0% { transform: translateY(0); }
+    45% { transform: translateY(150%); }
+    46% { transform: translateY(-150%); }
+    100% { transform: translateY(0); }
+  }
+
+  .skydl-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+  .skydl-meta:global(.is-told) { white-space: normal; }
+
+  .skydl-caveats {
+    max-width: 36rem;
+    margin: -0.2rem auto 0;
+    font-size: 0.86rem;
+    line-height: 1.55;
+    color: var(--sky-mist);
+    text-align: center;
+    text-wrap: balance;
+  }
+  .skydl-caveats[hidden] { display: none; }
+  :global(html[data-sky-phone]) .skydl-caveats { display: none; }
+  .skydl-caveat { display: none; }
+  .skydl-oss { color: var(--color-text); }
+  .skydl-caveats b { font-weight: 500; color: var(--color-text); }
+  .skydl-caveats a, .skydl-others :global(a), .skydl-phone a {
+    color: var(--color-text);
+    text-decoration: underline;
+    text-decoration-color: rgba(230, 244, 247, 0.35);
+    text-underline-offset: 3px;
+    transition: color 0.2s ease, text-decoration-color 0.2s ease;
+  }
+  .skydl-caveats a { white-space: nowrap; }
+  .skydl-caveats a:hover, .skydl-others :global(a:hover), .skydl-phone a:hover { color: var(--sky-amber); text-decoration-color: currentColor; }
+  .skydl-caveats a:focus-visible, .skydl-others :global(a:focus-visible), .skydl-phone a:focus-visible { outline: 2px solid var(--sky-amber); outline-offset: 2px; border-radius: 3px; }
+  .skydl-early {
+    display: inline-block;
+    margin-right: 0.3rem;
+    padding: 0 0.5rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 181, 60, 0.5);
+    color: var(--sky-amber);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.35rem;
+    vertical-align: 0.05em;
+    white-space: nowrap;
+  }
+  :global(html[data-sky-os="windows"]) .skydl-caveat--windows,
+  :global(html[data-sky-os="mac"]) .skydl-caveat--mac,
+  :global(html[data-sky-os="linux"]) .skydl-caveat--linux { display: inline; }
+  :global(html:not([data-sky-os="windows"]):not([data-sky-os="mac"]):not([data-sky-os="linux"])) .skydl-caveat--any { display: inline; }
+  @media (pointer: coarse) {
+    .skydl-caveats a { display: inline-block; padding: 0.55rem 0.15rem; margin: -0.55rem 0; }
+  }
+
+  .skydl-others {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem 0.75rem;
+    font-size: 0.85rem;
+    color: var(--sky-mist);
+  }
+  .skydl-others ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.15rem 0.9rem; list-style: none; margin: 0; padding: 0; }
+  .skydl-others :global(a) { display: inline-flex; align-items: center; min-height: 32px; }
+  @media (pointer: coarse) { .skydl-others :global(a) { min-height: 44px; } }
+  :global(html[data-sky-phone]) .skydl-others { display: none; }
+
+  .skydl-phone { display: none; flex-direction: column; align-items: center; gap: 0.2rem; font-size: 0.88rem; color: var(--sky-mist); }
+  :global(html[data-sky-phone]) .skydl-phone { display: flex; }
+  .skydl-phone ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.1rem; list-style: none; margin: 0; padding: 0; }
+  .skydl-phone a { display: inline-flex; align-items: center; min-height: 44px; }
+  .skydl-note { max-width: 26rem; margin: 0 auto 0.1rem; text-align: center; line-height: 1.5; text-wrap: balance; }
+  /* JS off on a small touch screen: the phone note, not the desktop caveat */
+  @media (hover: none) and (pointer: coarse) and (max-width: 760px) {
+    :global(html:not(.js)) .skydl-phone { display: flex; }
+    :global(html:not(.js)) .skydl-phone .skydl-note { display: none; }
+  }
+
+  /* ---- "Your download has started": built by the release script, so global ---- */
+  .skydl-done { width: min(100%, 36rem); }
+  :global(.skydone) {
+    position: relative;
+    padding: 0.9rem 1.05rem 0.75rem;
+    border-radius: 16px;
+    border: 1px solid rgba(130, 211, 227, 0.3);
+    background:
+      radial-gradient(120% 120% at 0% 0%, rgba(130, 211, 227, 0.1), transparent 60%),
+      rgba(9, 20, 29, 0.94);
+    box-shadow: 0 18px 50px -24px rgba(0, 0, 0, 0.9);
+    text-align: left;
+    color: var(--color-muted);
+    font-size: 0.88rem;
+    line-height: 1.5;
+    animation: skydone-in 0.35s cubic-bezier(.22, 1, .36, 1) both;
+  }
+  @keyframes skydone-in { from { opacity: 0; transform: translateY(-6px); } }
+  @media (prefers-reduced-motion: reduce) { :global(.skydone) { animation: none; } }
+  :global(.skydone-head) { display: flex; align-items: center; gap: 0.55rem; padding-right: 2.2rem; }
+  :global(.skydone-check) { flex: none; display: grid; place-items: center; width: 1.45rem; height: 1.45rem; border-radius: 50%; background: rgba(74, 222, 128, 0.14); color: #4ade80; }
+  :global(.skydone-check svg) { width: 0.9rem; height: 0.9rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  :global(.skydone-title) { margin: 0; color: var(--color-text); font-weight: 600; font-size: 0.95rem; line-height: 1.3; }
+  :global(.skydone-x) {
+    position: absolute; top: 0.3rem; right: 0.3rem;
+    display: grid; place-items: center; width: 2.25rem; height: 2.25rem; padding: 0;
+    border: 0; border-radius: 50%; background: none; color: var(--color-muted); cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  :global(.skydone-x:hover) { background: rgba(230, 244, 247, 0.08); color: var(--color-text); }
+  :global(.skydone-x:focus-visible) { outline: 2px solid var(--sky-amber); outline-offset: 1px; }
+  :global(.skydone-x svg) { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  @media (pointer: coarse) { :global(.skydone-x) { top: 0.2rem; right: 0.2rem; width: 2.75rem; height: 2.75rem; } }
+  :global(.skydone-steps) { counter-reset: skydone; display: grid; gap: 0.4rem; margin: 0.65rem 0 0; padding: 0; list-style: none; }
+  :global(.skydone-steps li) { counter-increment: skydone; position: relative; padding-left: 2rem; text-wrap: pretty; overflow-wrap: anywhere; }
+  :global(.skydone-steps li::before) {
+    content: counter(skydone);
+    position: absolute; left: 0; top: 0.05rem;
+    display: grid; place-items: center; width: 1.35rem; height: 1.35rem; border-radius: 50%;
+    border: 1px solid rgba(255, 181, 60, 0.55); color: var(--sky-amber);
+    font-family: var(--font-mono); font-size: 0.7rem;
+  }
+  :global(.skydone b) { color: var(--color-text); font-weight: 600; }
+  :global(.skydone-file) { overflow-wrap: anywhere; }
+  :global(.skydone code), :global(.skydone kbd) {
+    font-family: var(--font-mono); font-size: 0.82em; padding: 0.05rem 0.32rem; border-radius: 5px;
+    background: rgba(230, 244, 247, 0.08); color: var(--color-text); white-space: nowrap;
+  }
+  :global(.skydone kbd) { box-shadow: inset 0 -1px 0 rgba(230, 244, 247, 0.2); }
+  :global(.skydone-note) { margin: 0.5rem 0 0; padding-left: 2rem; font-size: 0.84rem; }
+  :global(.skydone-foot) {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem;
+    margin: 0.6rem 0 0; padding-top: 0.35rem; border-top: 1px solid var(--sky-line); font-size: 0.82rem;
+  }
+  :global(.skydone a) {
+    display: inline-flex; align-items: center; min-height: 32px; color: var(--color-text);
+    text-decoration: underline; text-decoration-color: rgba(230, 244, 247, 0.3); text-underline-offset: 3px;
+    transition: color 0.2s ease, text-decoration-color 0.2s ease;
+  }
+  :global(.skydone-note a) { display: inline; min-height: 0; }
+  :global(.skydone a:hover) { color: var(--sky-amber); text-decoration-color: currentColor; }
+  :global(.skydone a:focus-visible) { outline: 2px solid var(--sky-amber); outline-offset: 2px; border-radius: 3px; }
+  @media (pointer: coarse) { :global(.skydone-foot a) { min-height: 44px; } }
+
+  @media (max-width: 420px) {
+    .skydl--xl .skydl-btn { padding: 0.85rem 1rem 0.85rem 0.85rem; gap: 0.85rem; }
+    .skydl-meta { font-size: 0.75rem; letter-spacing: -0.02em; }
+    .skydl--xl .skydl-icon { width: 2.6rem; height: 2.6rem; }
+  }
+  @media (max-width: 380px) {
+    .skydl-arrow { display: none; }
+  }
+</style>

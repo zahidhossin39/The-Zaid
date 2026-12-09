@@ -1,0 +1,851 @@
+---
+// "Try it here": the capture screen on a fake team chat. Drag an area (or
+// press "Capture the whole chat"), press Smart redact (S): the page "reads"
+// the selection, flags every email, phone, card number, IP address and API
+// key inside it with a dashed box (click one to keep it), and Redact all
+// (Enter) burns them out as a black box, blur or pixelate. Text (T) reads
+// what's left into a panel with Copy, and the words on the image become
+// selectable, like the app's Live Text. Esc steps back.
+// No JS: the finished frame (whole chat selected, five black boxes).
+// Reduced motion: the same steps, no sweep or fades.
+const msgs = [
+  { who: "Maya Chen", init: "M", hue: 196, time: "10:02", parts: ["Invoices go to ", { kind: "email", t: "maya.chen@example.com" }, " from now on."] },
+  { who: "Sam Ortiz", init: "S", hue: 32, time: "10:04", parts: ["Prod box is ", { kind: "ip", t: "10.24.8.31" }, ". Key for the deploy script:"] },
+  { who: "", init: "", hue: 32, time: "", code: true, parts: [{ kind: "key", t: "sk_live_7Hq2Xv9pLm4Rt8Wz3Kc1" }] },
+  { who: "Maya Chen", init: "M", hue: 196, time: "10:05", parts: ["Use the team card for the domain: ", { kind: "card", t: "4242 4242 4242 4242" }, ", exp 09/29."] },
+  { who: "Priya Nair", init: "P", hue: 268, time: "10:07", parts: ["Call me if anything breaks: ", { kind: "phone", t: "+1 415 555 0132" }] },
+  { who: "Sam Ortiz", init: "S", hue: 32, time: "10:08", parts: ["Thanks both. Shipping at 3."] },
+] as const;
+---
+
+<section class="skyr" id="try" aria-labelledby="skyr-title">
+  <div class="skyr-inner">
+    <div class="skyr-copy">
+      <p class="sky-eyebrow">Try it here</p>
+      <h2 class="sky-h2" id="skyr-title">Drag. Press S. <em>Private stays private.</em></h2>
+      <p class="sky-lead">
+        Smart Redact reads the text in your screenshot, on your own computer, and flags emails, phone numbers,
+        card numbers, IP addresses and API keys. You check each one, press Enter, and they're blacked out in the
+        pixels themselves.
+      </p>
+      <ol class="skyr-steps">
+        <li><span>Drag across the chat, or capture all of it.</span></li>
+        <li><span>Press <b>Smart redact</b> or <kbd>S</kbd>.</span></li>
+        <li><span>Click a box to keep it, then <b>Redact all</b> or <kbd>Enter</kbd>.</span></li>
+        <li><span>Press <b>Text</b> or <kbd>T</kbd> to copy what's left.</span></li>
+      </ol>
+      <p class="skyr-note">Nothing is hidden until you confirm. Hiding things on its own could remove something you meant to show.</p>
+    </div>
+
+    <div class="skyr-demo" data-skyr>
+      <div class="skyr-stage" data-skyr-stage tabindex="-1">
+        <div class="skyr-wall" aria-hidden="true"></div>
+
+        <!-- the "screenshot": decorative, described in the text alternative below -->
+        <div class="skyr-app" aria-hidden="true" data-skyr-app>
+          <div class="skyr-app-bar">
+            <span class="dots"><i></i><i></i><i></i></span>
+            <span class="skyr-app-title"><b>#</b> launch</span>
+            <span class="skyr-app-people">3 people</span>
+          </div>
+          <div class="skyr-msgs">
+            {msgs.map((m) => (
+              <div class:list={["skyr-msg", { "skyr-msg--cont": !m.who }]} data-skyr-msg data-who={m.who}>
+                {m.who ? <span class="skyr-av" style={`--h:${m.hue}`}>{m.init}</span> : <span class="skyr-av skyr-av--none"></span>}
+                <div class="skyr-body">
+                  {m.who && <p class="skyr-meta"><b>{m.who}</b> <time>{m.time}</time></p>}
+                  <p class:list={["skyr-text", { "skyr-code": m.code }]}>
+                    {m.parts.map((p) => (typeof p === "string" ? p : <span class="skyr-tok" data-kind={p.kind}>{p.t}</span>))}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div class="skyr-compose">Message #launch</div>
+        </div>
+
+        <div class="skyr-dim" aria-hidden="true">
+          <span class="skyr-hint"><svg viewBox="0 0 24 24"><path d="M12 3v6M12 15v6M3 12h6M15 12h6" /></svg>Drag across the chat</span>
+        </div>
+        <div class="skyr-sel" data-skyr-sel aria-hidden="true" style="left:4.5%;top:6%;width:91%;height:80%">
+          <span class="skyr-dims" data-skyr-dims>640 × 360</span>
+          <i class="h h1"></i><i class="h h2"></i><i class="h h3"></i><i class="h h4"></i>
+          <span class="skyr-scan"></span>
+        </div>
+        <div class="skyr-flags" data-skyr-flags></div>
+
+        <div class="skyr-bar" data-skyr-bar role="toolbar" aria-label="Capture tools" hidden>
+          <button type="button" class="skyr-tool skyr-tool--main" data-skyr-act="smart" aria-keyshortcuts="S">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.4 3 8.3 7 9.5 4-1.2 7-5.1 7-9.5V6l-7-3Z" /><path d="m9 12 2 2 4-4" /></svg>
+            <span>Smart redact</span><kbd aria-hidden="true">S</kbd>
+          </button>
+          <button type="button" class="skyr-tool" data-skyr-act="text" aria-keyshortcuts="T">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5h16v2M9 19h6M12 5v14" /></svg>
+            <span>Text</span><kbd aria-hidden="true">T</kbd>
+          </button>
+          <span class="skyr-sep" aria-hidden="true"></span>
+          <div class="skyr-style" role="radiogroup" aria-label="Hide with">
+            <button type="button" role="radio" aria-checked="true" data-skyr-style="box" aria-label="Black box"><span class="lg">Black box</span><span class="sm" aria-hidden="true">Box</span></button>
+            <button type="button" role="radio" aria-checked="false" data-skyr-style="blur">Blur</button>
+            <button type="button" role="radio" aria-checked="false" data-skyr-style="pix" aria-label="Pixelate"><span class="lg">Pixelate</span><span class="sm" aria-hidden="true">Pixel</span></button>
+          </div>
+          <span class="skyr-sep" aria-hidden="true"></span>
+          <button type="button" class="skyr-tool skyr-tool--icon" data-skyr-act="reset" aria-label="Start over">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5M4 4v4.5h4.5" /></svg>
+          </button>
+        </div>
+
+        <div class="skyr-review" data-skyr-review hidden>
+          <p class="skyr-review-t" data-skyr-review-t>5 found. Click a box to keep it.</p>
+          <button type="button" class="skyr-tool skyr-tool--main" data-skyr-act="apply" aria-keyshortcuts="Enter"><span>Redact all</span><kbd aria-hidden="true">Enter</kbd></button>
+          <button type="button" class="skyr-tool" data-skyr-act="back" aria-keyshortcuts="Escape"><span>Back</span><kbd aria-hidden="true">Esc</kbd></button>
+        </div>
+
+      </div>
+
+      <div class="skyr-under">
+        <button type="button" class="skyr-capture" data-skyr-all>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15" /></svg>
+          <span data-skyr-all-label>Capture the whole chat</span>
+        </button>
+        <p class="skyr-pill" data-skyr-pill hidden>Blur and pixelate can sometimes be undone. For passwords and keys, use Black box.</p>
+        <p class="skyr-nojs">A team chat, captured, with five details blacked out: an email address, an IP address, an API key, a card number and a phone number.</p>
+      </div>
+
+      <div class="skyr-ocr" data-skyr-ocr hidden>
+        <div class="skyr-ocr-head">
+          <p class="skyr-ocr-t" id="skyr-ocr-t">Text, read on this computer</p>
+          <button type="button" class="skyr-tool skyr-tool--main" data-skyr-act="copy"><span data-skyr-copy-label>Copy all</span></button>
+          <button type="button" class="skyr-tool skyr-tool--icon" data-skyr-act="close-text" aria-label="Close the text panel">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+        <textarea class="skyr-ocr-out" data-skyr-out readonly rows="5" aria-labelledby="skyr-ocr-t"></textarea>
+        <p class="skyr-ocr-tip">You can also select words on the image itself and press <kbd>Ctrl</kbd> <kbd>C</kbd>.</p>
+      </div>
+
+      <p class="sr-only" data-skyr-describe>
+        The demo shows a team chat with three people. It contains an email address, an IP address, an API key,
+        a card number and a phone number. Use Capture the whole chat, then Smart redact, then Redact all; the
+        results are read out here.
+      </p>
+      <p class="sr-only" aria-live="polite" data-skyr-live></p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .skyr-inner {
+    max-width: var(--sky-max);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: center;
+  }
+  .skyr-steps { counter-reset: s; display: grid; gap: 0.55rem; margin: 1.6rem 0 0; padding: 0; list-style: none; }
+  .skyr-steps li { counter-increment: s; display: flex; gap: 0.75rem; align-items: baseline; color: var(--color-text); font-size: 0.98rem; line-height: 1.5; }
+  .skyr-steps li::before {
+    content: counter(s);
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 181, 60, 0.55);
+    color: var(--sky-amber);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    transform: translateY(-0.1rem);
+  }
+  .skyr-steps b { font-weight: 600; }
+  .skyr-note { margin: 1.3rem 0 0; max-width: 30rem; color: var(--color-muted); font-size: 0.88rem; line-height: 1.55; }
+
+  /* ---- the stage: a desktop with the chat app on it ---- */
+  .skyr-demo { position: relative; min-width: 0; }
+  .skyr-stage {
+    --r: 16px;
+    position: relative;
+    aspect-ratio: 16 / 11;
+    border-radius: var(--r);
+    overflow: hidden;
+    isolation: isolate;
+    box-shadow: 0 0 0 1px rgba(196, 226, 235, 0.14), 0 40px 80px -40px rgba(0, 0, 0, 0.8), 0 0 120px -50px rgba(130, 211, 227, 0.35);
+    cursor: crosshair;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: pan-y;
+  }
+  @media (pointer: fine) { .skyr-stage { touch-action: none; } }
+  .skyr-stage:focus { outline: none; }
+  .skyr-wall {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(90% 70% at 50% 120%, rgba(255, 181, 60, 0.55), transparent 60%),
+      linear-gradient(180deg, #0d2b39 0%, #245866 55%, #8c7a58 100%);
+  }
+  .skyr-app {
+    position: absolute;
+    left: 7%;
+    right: 7%;
+    top: 8%;
+    bottom: 13%;
+    display: flex;
+    flex-direction: column;
+    border-radius: 12px;
+    background: #fbfcfc;
+    color: #1d2327;
+    box-shadow: 0 24px 50px -20px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 0, 0, 0.08);
+    font-family: var(--font-sans);
+    font-size: clamp(9.5px, 1.05vw, 14px);
+    line-height: 1.45;
+    overflow: hidden;
+  }
+  .skyr-app-bar { display: flex; align-items: center; gap: 0.8em; padding: 0.7em 1em; border-bottom: 1px solid #e6ebed; background: #f3f6f7; }
+  .skyr-app-bar .dots { display: flex; gap: 0.4em; }
+  .skyr-app-bar .dots i { width: 0.75em; height: 0.75em; border-radius: 50%; background: #d3dade; }
+  .skyr-app-title { font-weight: 600; }
+  .skyr-app-title b { color: #7b8a91; font-weight: 600; }
+  .skyr-app-people { margin-left: auto; color: #6b7a81; font-size: 0.88em; }
+  .skyr-msgs { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 0.6em; padding: 0.8em 1.1em; }
+  .skyr-msg { display: flex; gap: 0.75em; }
+  .skyr-msg--cont { margin-top: -0.35em; }
+  .skyr-av {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.2em;
+    height: 2.2em;
+    border-radius: 0.6em;
+    background: hsl(var(--h) 60% 88%);
+    color: hsl(var(--h) 55% 30%);
+    font-weight: 700;
+    font-size: 0.9em;
+  }
+  .skyr-av--none { visibility: hidden; height: 0; }
+  .skyr-body { min-width: 0; }
+  .skyr-meta { margin: 0; font-size: 0.92em; }
+  .skyr-meta time { margin-left: 0.35em; color: #7b8a91; font-size: 0.9em; }
+  .skyr-text { margin: 0.05em 0 0; color: #2a3236; }
+  .skyr-code {
+    display: inline-block;
+    padding: 0.25em 0.6em;
+    border-radius: 6px;
+    background: #eef2f3;
+    border: 1px solid #e0e6e8;
+    font-family: var(--font-mono);
+    font-size: 0.92em;
+  }
+  .skyr-compose { margin: 0 1em 0.9em; padding: 0.6em 0.9em; border-radius: 8px; border: 1px solid #dfe5e7; color: #8a979d; font-size: 0.92em; }
+
+  /* sensitive bits: plain text until redacted */
+  .skyr-tok { white-space: nowrap; border-radius: 3px; transition: background-color 0.35s ease, color 0.35s ease, filter 0.35s ease; }
+  .skyr-tok.is-box { background: #0c0f11; color: transparent; box-shadow: 0 0 0 2px #0c0f11; }
+  .skyr-tok.is-blur { filter: blur(4px); }
+  .skyr-tok.is-pix {
+    color: transparent;
+    background-color: #b9c3c7;
+    background-image: conic-gradient(#8f9a9f 25%, #d6dcdf 0 50%, #a4aeb2 0 75%, #c9d0d3 0);
+    background-size: 7px 7px;
+    box-shadow: 0 0 0 2px #b9c3c7;
+  }
+
+  /* ---- capture overlay ---- */
+  .skyr-dim {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: end center;
+    padding-bottom: 2.2%;
+    background: rgba(4, 11, 18, 0.42);
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  .skyr-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.9rem;
+    border-radius: 999px;
+    background: rgba(8, 18, 27, 0.85);
+    color: #e6f4f7;
+    font-size: 0.85rem;
+    box-shadow: 0 0 0 1px rgba(196, 226, 235, 0.18);
+  }
+  .skyr-hint svg { width: 1rem; height: 1rem; fill: none; stroke: var(--sky-teal); stroke-width: 2; stroke-linecap: round; }
+  [data-state]:not([data-state="idle"]) .skyr-dim { background: transparent; }
+  [data-state]:not([data-state="idle"]) .skyr-hint { opacity: 0; }
+
+  .skyr-sel {
+    position: absolute;
+    display: none;
+    border: 1.5px solid var(--sky-teal);
+    box-shadow: 0 0 0 200vmax rgba(4, 11, 18, 0.5);
+    pointer-events: none;
+  }
+  [data-state]:not([data-state="idle"]) .skyr-sel { display: block; }
+  .skyr-dims {
+    position: absolute;
+    left: -1.5px;
+    bottom: calc(100% + 6px);
+    padding: 0.1rem 0.45rem;
+    border-radius: 5px;
+    background: rgba(8, 18, 27, 0.9);
+    color: #e6f4f7;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    white-space: nowrap;
+  }
+  .skyr-sel .h { position: absolute; width: 7px; height: 7px; background: #fff; border: 1px solid var(--sky-teal-deep); }
+  .h1 { left: -4px; top: -4px; } .h2 { right: -4px; top: -4px; } .h3 { left: -4px; bottom: -4px; } .h4 { right: -4px; bottom: -4px; }
+  .skyr-scan {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 30%;
+    opacity: 0;
+    background: linear-gradient(180deg, transparent, rgba(130, 211, 227, 0.28) 85%, rgba(130, 211, 227, 0.9));
+  }
+  .skyr-sel.is-scanning .skyr-scan { animation: skyr-scan 0.75s cubic-bezier(.4, 0, .2, 1) forwards; }
+  @keyframes skyr-scan {
+    0% { opacity: 1; transform: translateY(-100%); }
+    85% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(240%); }
+  }
+
+  /* flagged items: dashed red boxes you can click to keep */
+  .skyr-flags { position: absolute; inset: 0; pointer-events: none; }
+  .skyr-flags :global(.skyr-flag) {
+    position: absolute;
+    pointer-events: auto;
+    padding: 0;
+    border: 1.5px dashed #ff5d5d;
+    border-radius: 4px;
+    background: rgba(255, 93, 93, 0.12);
+    cursor: pointer;
+    animation: skyr-flag-in 0.35s cubic-bezier(.2, .9, .3, 1.3) both;
+    animation-delay: calc(var(--i) * 70ms);
+  }
+  .skyr-flags :global(.skyr-flag[aria-pressed="false"]) { border-color: rgba(130, 211, 227, 0.9); border-style: solid; background: transparent; }
+  .skyr-flags :global(.skyr-flag:focus-visible) { outline: 2px solid var(--sky-amber); outline-offset: 2px; }
+  .skyr-flags :global(.skyr-flag span) {
+    position: absolute;
+    right: -1.5px;
+    bottom: calc(100% + 3px);
+    padding: 0.05rem 0.4rem;
+    border-radius: 4px;
+    background: #ff5d5d;
+    color: #2a0505;
+    font: 600 0.62rem/1.5 var(--font-sans);
+    white-space: nowrap;
+  }
+  .skyr-flags :global(.skyr-flag[aria-pressed="false"] span) { background: var(--sky-teal); color: #04161c; }
+  @keyframes skyr-flag-in { from { opacity: 0; transform: scale(1.25); } }
+
+  /* ---- toolbar and review bar: next to the selection, like the app ---- */
+  .skyr-bar, .skyr-review {
+    position: absolute;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    max-width: calc(100% - 16px);
+    padding: 0.3rem;
+    border-radius: 999px;
+    background: rgba(18, 24, 28, 0.94);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 14px 30px -10px rgba(0, 0, 0, 0.7);
+    cursor: default;
+    animation: skyr-bar-in 0.25s ease both;
+  }
+  .skyr-bar[hidden], .skyr-review[hidden] { display: none; }
+  @keyframes skyr-bar-in { from { opacity: 0; transform: translateY(4px); } }
+  .skyr-review { padding-left: 0.9rem; }
+  .skyr-review-t { margin: 0 0.4rem 0 0; color: #e6f4f7; font-size: 0.8rem; white-space: nowrap; }
+  .skyr-tool {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.25rem;
+    padding: 0 0.75rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: #e6f4f7;
+    font: 500 0.8rem/1 var(--font-sans);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  .skyr-tool:hover { background: rgba(255, 255, 255, 0.08); }
+  .skyr-tool:focus-visible { outline: 2px solid var(--sky-amber); outline-offset: 1px; }
+  .skyr-tool svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .skyr-tool kbd { font-size: 0.68rem; padding: 0 0.3rem; border-color: rgba(255, 255, 255, 0.2); color: #b9cbd2; min-width: 0; }
+  .skyr-tool--main { background: var(--sky-teal); color: #04161c; }
+  .skyr-tool--main:hover { background: #a6e4f0; }
+  .skyr-tool--main kbd { color: #04161c; border-color: rgba(4, 22, 28, 0.3); background: transparent; }
+  .skyr-tool--icon { padding: 0; width: 2.25rem; justify-content: center; }
+  .skyr-sep { width: 1px; height: 1.2rem; margin: 0 0.15rem; background: rgba(255, 255, 255, 0.14); }
+  .skyr-style { display: flex; gap: 0.1rem; }
+  .skyr-style .sm { display: none; }
+  .skyr-style button {
+    min-height: 2.25rem;
+    padding: 0 0.6rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: #b9cbd2;
+    font: 500 0.76rem/1 var(--font-sans);
+    cursor: pointer;
+  }
+  .skyr-style button:hover { color: #fff; }
+  .skyr-style button[aria-checked="true"] { background: rgba(130, 211, 227, 0.16); color: #fff; box-shadow: inset 0 0 0 1px rgba(130, 211, 227, 0.5); }
+  .skyr-style button:focus-visible { outline: 2px solid var(--sky-amber); outline-offset: 1px; }
+
+  .skyr-pill {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    max-width: 22rem;
+    margin: 0;
+    color: var(--sky-peach);
+    font-size: 0.82rem;
+    line-height: 1.45;
+  }
+  .skyr-pill::before { content: ""; flex: none; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--sky-amber); transform: translateY(-0.05rem); }
+  .skyr-pill[hidden] { display: none; }
+
+  /* ---- under the stage ---- */
+  .skyr-under { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem 1rem; margin-top: 1rem; }
+  .skyr-capture {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 44px;
+    padding: 0 1.1rem;
+    border-radius: 999px;
+    border: 1px solid rgba(130, 211, 227, 0.4);
+    background: rgba(130, 211, 227, 0.08);
+    color: var(--color-text);
+    font: 500 0.92rem/1 var(--font-sans);
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+  .skyr-capture:hover { border-color: var(--sky-teal); background: rgba(130, 211, 227, 0.16); }
+  .skyr-capture svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: var(--sky-teal); stroke-width: 2; stroke-linecap: round; }
+  .skyr-nojs { display: none; margin: 0; color: var(--color-muted); font-size: 0.88rem; text-align: center; }
+
+  /* ---- text panel ---- */
+  .skyr-ocr {
+    margin-top: 1rem;
+    padding: 0.8rem;
+    border-radius: 14px;
+    border: 1px solid var(--sky-line);
+    background: var(--sky-card);
+    animation: skyr-bar-in 0.3s ease both;
+  }
+  .skyr-ocr[hidden] { display: none; }
+  .skyr-ocr-head { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.6rem; }
+  .skyr-ocr-t { flex: 1; margin: 0; padding-left: 0.2rem; font-size: 0.9rem; font-weight: 600; }
+  .skyr-ocr-head .skyr-tool--icon { color: var(--color-muted); }
+  .skyr-ocr-out {
+    display: block;
+    width: 100%;
+    resize: vertical;
+    padding: 0.7rem 0.8rem;
+    border-radius: 10px;
+    border: 1px solid var(--sky-line);
+    background: rgba(4, 11, 18, 0.6);
+    color: var(--color-text);
+    font: 0.82rem/1.6 var(--font-mono);
+  }
+  .skyr-ocr-out:focus-visible { outline: 2px solid var(--sky-amber); outline-offset: 1px; }
+  .skyr-ocr-tip { margin: 0.5rem 0 0; color: var(--color-muted); font-size: 0.8rem; }
+  /* Live Text: the words on the image become selectable */
+  [data-state="text"] .skyr-app { user-select: text; -webkit-user-select: text; cursor: text; }
+  [data-state="text"] .skyr-text { background-image: linear-gradient(rgba(130, 211, 227, 0.22), rgba(130, 211, 227, 0.22)); background-size: 100% 0.15em; background-position: 0 100%; background-repeat: no-repeat; }
+  [data-state="text"] .skyr-app ::selection { background: rgba(0, 104, 118, 0.3); color: inherit; }
+
+  /* ---- no JS: the finished frame ---- */
+  :global(html:not(.js)) .skyr [data-skyr-stage] .skyr-sel { display: block; }
+  :global(html:not(.js)) .skyr .skyr-dim { background: transparent; }
+  :global(html:not(.js)) .skyr .skyr-hint,
+  :global(html:not(.js)) .skyr .skyr-capture,
+  :global(html:not(.js)) .skyr .skyr-dims { display: none; }
+  :global(html:not(.js)) .skyr .skyr-tok { background: #0c0f11; color: transparent; box-shadow: 0 0 0 2px #0c0f11; }
+  :global(html:not(.js)) .skyr .skyr-nojs { display: block; }
+
+  @media (max-width: 960px) {
+    .skyr-inner { grid-template-columns: minmax(0, 1fr); }
+    .skyr-copy { max-width: 40rem; }
+  }
+  @media (max-width: 600px) {
+    .skyr-stage { aspect-ratio: 4 / 5; }
+    .skyr-app { left: 4%; right: 4%; top: 6%; bottom: 22%; font-size: 11px; }
+    .skyr-style button { padding: 0 0.5rem; }
+    .skyr-style .lg { display: none; }
+    .skyr-style .sm { display: inline; }
+    .skyr-tool { padding: 0 0.6rem; }
+    .skyr-sep:last-of-type { display: none; }
+    .skyr-flags :global(.skyr-flag span) { font-size: 0.56rem; padding: 0 0.3rem; }
+    .skyr-tool kbd { display: none; }
+    .skyr-review-t { white-space: normal; font-size: 0.75rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .skyr-flags :global(.skyr-flag), .skyr-bar, .skyr-review, .skyr-ocr { animation: none; }
+    .skyr-sel.is-scanning .skyr-scan { animation: none; }
+    .skyr-tok { transition: none; }
+  }
+</style>
+
+<script>
+  import { whenNear } from "../../scripts/near";
+
+  const root = document.querySelector<HTMLElement>("[data-skyr]")!;
+  whenNear(root, () => {
+    const stage = root.querySelector<HTMLElement>("[data-skyr-stage]")!;
+    const app = root.querySelector<HTMLElement>("[data-skyr-app]")!;
+    const sel = root.querySelector<HTMLElement>("[data-skyr-sel]")!;
+    const dims = root.querySelector<HTMLElement>("[data-skyr-dims]")!;
+    const flagsEl = root.querySelector<HTMLElement>("[data-skyr-flags]")!;
+    const bar = root.querySelector<HTMLElement>("[data-skyr-bar]")!;
+    const review = root.querySelector<HTMLElement>("[data-skyr-review]")!;
+    const reviewT = root.querySelector<HTMLElement>("[data-skyr-review-t]")!;
+    const pill = root.querySelector<HTMLElement>("[data-skyr-pill]")!;
+    const ocr = root.querySelector<HTMLElement>("[data-skyr-ocr]")!;
+    const out = root.querySelector<HTMLTextAreaElement>("[data-skyr-out]")!;
+    const live = root.querySelector<HTMLElement>("[data-skyr-live]")!;
+    const allBtn = root.querySelector<HTMLButtonElement>("[data-skyr-all]")!;
+    const toks = [...app.querySelectorAll<HTMLElement>(".skyr-tok")];
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const NAMES: Record<string, string> = { email: "an email address", ip: "an IP address", key: "an API key", card: "a card number", phone: "a phone number" };
+    const LABEL: Record<string, string> = { email: "Email", ip: "IP address", key: "API key", card: "Card number", phone: "Phone" };
+
+    type State = "idle" | "selected" | "review" | "text";
+    let state: State = "idle";
+    let style: "box" | "blur" | "pix" = "box";
+    // selection as fractions of the stage, so it survives a resize
+    let frac = { x: 0, y: 0, w: 0, h: 0 };
+    let flagged: { tok: HTMLElement; keep: boolean; btn: HTMLButtonElement }[] = [];
+
+    const say = (m: string) => { live.textContent = ""; requestAnimationFrame(() => (live.textContent = m)); };
+    const setState = (s: State) => { state = s; root.dataset.state = s; };
+    const sr = () => stage.getBoundingClientRect();
+    const selRect = () => { const r = sr(); return { x: frac.x * r.width, y: frac.y * r.height, w: frac.w * r.width, h: frac.h * r.height }; };
+    const list = (items: string[]) => items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+
+    // the JS start state: nothing selected, nothing redacted
+    sel.removeAttribute("style");
+    setState("idle");
+
+    function drawSel() {
+      const s = selRect();
+      Object.assign(sel.style, { left: `${s.x}px`, top: `${s.y}px`, width: `${s.w}px`, height: `${s.h}px` });
+      // the label shows real screen pixels at a 1.5x display, like a laptop
+      dims.textContent = `${Math.round(s.w * 1.5)} × ${Math.round(s.h * 1.5)}`;
+      placeBars();
+      placeFlags();
+    }
+
+    // toolbar under the selection when there's room, above it if not, else inside at the bottom
+    function placeBar(el: HTMLElement) {
+      if (el.hidden) return;
+      const r = sr(), s = selRect();
+      const bw = el.offsetWidth, bh = el.offsetHeight;
+      let top = s.y + s.h + 8;
+      if (top + bh > r.height - 6) top = s.y - bh - 8 > 26 ? s.y - bh - 8 : Math.max(6, s.y + s.h - bh - 8);
+      let left = s.x + s.w / 2 - bw / 2;
+      left = Math.max(8, Math.min(r.width - bw - 8, left));
+      Object.assign(el.style, { left: `${left}px`, top: `${top}px` });
+    }
+    const placeBars = () => { placeBar(bar); placeBar(review); };
+
+    function placeFlags() {
+      const r = sr();
+      for (const f of flagged) {
+        const t = f.tok.getBoundingClientRect();
+        Object.assign(f.btn.style, { left: `${t.left - r.left - 3}px`, top: `${t.top - r.top - 3}px`, width: `${t.width + 6}px`, height: `${t.height + 6}px` });
+      }
+    }
+
+    function select(x: number, y: number, w: number, h: number, quiet = false) {
+      const r = sr();
+      frac = { x: x / r.width, y: y / r.height, w: w / r.width, h: h / r.height };
+      clearFlags();
+      ocr.hidden = true;
+      setState("selected");
+      bar.hidden = false;
+      review.hidden = true;
+      drawSel();
+      if (!quiet) say("Area selected. Smart redact, Text and the hide style are in the toolbar.");
+    }
+
+    function selectAll() {
+      const r = sr(), a = app.getBoundingClientRect();
+      select(a.left - r.left - 6, a.top - r.top - 6, a.width + 12, a.height + 12);
+      bar.querySelector<HTMLButtonElement>('[data-skyr-act="smart"]')?.focus({ preventScroll: true });
+    }
+
+    function inside(tok: HTMLElement) {
+      const r = sr(), s = selRect(), t = tok.getBoundingClientRect();
+      const cx = t.left - r.left + t.width / 2, cy = t.top - r.top + t.height / 2;
+      return cx > s.x && cx < s.x + s.w && cy > s.y && cy < s.y + s.h;
+    }
+
+    function clearFlags() { flagged = []; flagsEl.innerHTML = ""; }
+
+    function smart() {
+      if (state === "idle") return;
+      const found = toks.filter((t) => inside(t) && !t.className.match(/is-(box|blur|pix)/));
+      ocr.hidden = true;
+      if (!found.length) {
+        const done = toks.some((t) => /is-(box|blur|pix)/.test(t.className));
+        say(done ? "Everything sensitive in this area is already hidden." : "Nothing sensitive in this area. Try a bigger one.");
+        reviewT.textContent = done ? "All hidden already." : "Nothing sensitive here.";
+        flash();
+        return;
+      }
+      const go = () => {
+        clearFlags();
+        found.forEach((tok, i) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "skyr-flag";
+          btn.style.setProperty("--i", String(i));
+          btn.setAttribute("aria-pressed", "true");
+          const kind = tok.dataset.kind || "";
+          btn.innerHTML = `<span>${LABEL[kind]}</span>`;
+          btn.setAttribute("aria-label", `${LABEL[kind]}: will be hidden. Press to keep it.`);
+          const f = { tok, keep: false, btn };
+          btn.addEventListener("click", (ev) => {
+            f.keep = !f.keep;
+            // a mouse click hands focus to Redact all, so Enter does what the bar says
+            if (ev.detail > 0) review.querySelector<HTMLButtonElement>('[data-skyr-act="apply"]')?.focus({ preventScroll: true });
+            btn.setAttribute("aria-pressed", String(!f.keep));
+            btn.setAttribute("aria-label", `${LABEL[kind]}: ${f.keep ? "kept. Press to hide it." : "will be hidden. Press to keep it."}`);
+            btn.querySelector("span")!.textContent = f.keep ? `${LABEL[kind]} · kept` : LABEL[kind];
+            countLine();
+          });
+          flagsEl.appendChild(btn);
+          flagged.push(f);
+        });
+        placeFlags();
+        setState("review");
+        bar.hidden = true;
+        review.hidden = false;
+        countLine();
+        placeBars();
+        review.querySelector<HTMLButtonElement>('[data-skyr-act="apply"]')?.focus({ preventScroll: true });
+        say(`Found ${found.length}: ${list(found.map((t) => NAMES[t.dataset.kind || ""]))}. Each has a box: press one to keep it, or Redact all.`);
+      };
+      if (still) return go();
+      sel.classList.remove("is-scanning");
+      void sel.offsetWidth;
+      sel.classList.add("is-scanning");
+      say("Reading the text in the selection.");
+      setTimeout(go, 650);
+    }
+
+    function countLine() {
+      const hide = flagged.filter((f) => !f.keep).length;
+      reviewT.textContent = hide === flagged.length ? `${hide} found. Click a box to keep it.` : `${hide} of ${flagged.length} will be hidden.`;
+      placeBar(review);
+    }
+
+    function flash() {
+      // a short note in the toolbar's place for "nothing found"
+      bar.hidden = true;
+      review.hidden = false;
+      review.querySelectorAll("button").forEach((b) => (b.hidden = true));
+      placeBar(review);
+      setTimeout(() => {
+        review.querySelectorAll("button").forEach((b) => (b.hidden = false));
+        if (state !== "review") { review.hidden = true; bar.hidden = false; placeBars(); }
+      }, 1800);
+    }
+
+    function apply() {
+      const hide = flagged.filter((f) => !f.keep);
+      hide.forEach((f, i) => setTimeout(() => f.tok.classList.add(`is-${style}`), still ? 0 : i * 90));
+      const kept = flagged.length - hide.length;
+      clearFlags();
+      setState("selected");
+      review.hidden = true;
+      bar.hidden = false;
+      placeBars();
+      const how = style === "box" ? "blacked out" : style === "blur" ? "blurred" : "pixelated";
+      say(`${hide.length} ${hide.length === 1 ? "item" : "items"} ${how}${kept ? `, ${kept} kept` : ""}. Burned into the pixels, so the copy you send can't be uncovered.${style !== "box" ? " Blur and pixelate can sometimes be undone; for passwords and keys, use Black box." : ""}`);
+      bar.querySelector<HTMLButtonElement>('[data-skyr-act="text"]')?.focus({ preventScroll: true });
+    }
+
+    function back() {
+      if (state === "review") {
+        clearFlags();
+        setState("selected");
+        review.hidden = true;
+        bar.hidden = false;
+        placeBars();
+        say("Back to the toolbar. Nothing was hidden.");
+        bar.querySelector<HTMLButtonElement>('[data-skyr-act="smart"]')?.focus({ preventScroll: true });
+      } else if (state === "text") closeText();
+    }
+
+    function readText() {
+      if (state === "idle") return;
+      if (state === "review") back();
+      const s = selRect(), r = sr();
+      const lines: string[] = [];
+      app.querySelectorAll<HTMLElement>("[data-skyr-msg]").forEach((m) => {
+        const t = m.querySelector<HTMLElement>(".skyr-text")!;
+        const b = t.getBoundingClientRect();
+        const cy = b.top - r.top + b.height / 2;
+        if (cy < s.y || cy > s.y + s.h) return;
+        const c = t.cloneNode(true) as HTMLElement;
+        // redacted words aren't in the image any more, so they can't be read
+        c.querySelectorAll<HTMLElement>(".skyr-tok").forEach((k) => {
+          if (/is-(box|blur|pix)/.test(k.className)) k.textContent = "█".repeat(Math.min(12, Math.max(4, Math.round((k.textContent || "").length / 2))));
+        });
+        const who = m.dataset.who;
+        lines.push(`${who ? who + ": " : "    "}${c.textContent?.replace(/\s+/g, " ").trim()}`);
+      });
+      out.value = lines.length ? lines.join("\n") : "(No text in this area.)";
+      out.rows = Math.min(7, Math.max(3, lines.length));
+      ocr.hidden = false;
+      setState("text");
+      bar.hidden = false;
+      placeBars();
+      const hidden = (out.value.match(/█+/g) || []).length;
+      say(`Read ${lines.length} ${lines.length === 1 ? "line" : "lines"}${hidden ? `, ${hidden} hidden` : ""}. The text is in the panel under the demo, with Copy all.`);
+      root.querySelector<HTMLButtonElement>('[data-skyr-act="copy"]')?.focus({ preventScroll: true });
+    }
+
+    function closeText() {
+      ocr.hidden = true;
+      setState("selected");
+      say("Text panel closed.");
+      bar.querySelector<HTMLButtonElement>('[data-skyr-act="text"]')?.focus({ preventScroll: true });
+    }
+
+    async function copy(btn: HTMLButtonElement) {
+      const label = btn.querySelector<HTMLElement>("[data-skyr-copy-label]")!;
+      try {
+        await navigator.clipboard.writeText(out.value);
+        label.textContent = "Copied";
+        say("Copied to the clipboard.");
+      } catch {
+        out.focus();
+        out.select();
+        label.textContent = "Selected";
+        say("Couldn't reach the clipboard. The text is selected: copy it with your keyboard.");
+      }
+      setTimeout(() => (label.textContent = "Copy all"), 1800);
+    }
+
+    function reset() {
+      toks.forEach((t) => t.classList.remove("is-box", "is-blur", "is-pix"));
+      clearFlags();
+      ocr.hidden = true;
+      bar.hidden = true;
+      review.hidden = true;
+      setState("idle");
+      say("Started over. Drag across the chat, or use Capture the whole chat.");
+      allBtn.focus({ preventScroll: true });
+    }
+
+    function setStyle(v: typeof style) {
+      style = v;
+      root.querySelectorAll<HTMLElement>("[data-skyr-style]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.skyrStyle === v)));
+      pill.hidden = v === "box";
+    }
+
+    // ---- buttons ----
+    allBtn.addEventListener("click", selectAll);
+    root.addEventListener("click", (e) => {
+      const b = (e.target as Element).closest<HTMLButtonElement>("[data-skyr-act], [data-skyr-style]");
+      if (!b) return;
+      if (b.dataset.skyrStyle) return setStyle(b.dataset.skyrStyle as typeof style);
+      switch (b.dataset.skyrAct) {
+        case "smart": return smart();
+        case "text": return readText();
+        case "apply": return apply();
+        case "back": return back();
+        case "reset": return reset();
+        case "copy": return void copy(b);
+        case "close-text": return closeText();
+      }
+    });
+    // radio group: arrow keys move the choice
+    root.querySelector(".skyr-style")?.addEventListener("keydown", (e) => {
+      const k = (e as KeyboardEvent).key;
+      if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(k)) return;
+      e.preventDefault();
+      const opts = ["box", "blur", "pix"] as const;
+      const i = (opts.indexOf(style) + (k === "ArrowRight" || k === "ArrowDown" ? 1 : 2)) % 3;
+      setStyle(opts[i]);
+      root.querySelector<HTMLElement>(`[data-skyr-style="${opts[i]}"]`)?.focus();
+    });
+    // roving tabindex for the radio group
+    const syncTab = () => root.querySelectorAll<HTMLElement>("[data-skyr-style]").forEach((b) => (b.tabIndex = b.dataset.skyrStyle === style ? 0 : -1));
+    syncTab();
+    root.addEventListener("click", syncTab);
+    root.addEventListener("keyup", syncTab);
+
+    // ---- the app's keys, while focus is in the demo ----
+    root.addEventListener("keydown", (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const t = e.target as HTMLElement;
+      if (t.tagName === "TEXTAREA" && e.key !== "Escape") return;
+      const k = e.key.toLowerCase();
+      if (k === "s" && state !== "idle") { e.preventDefault(); smart(); }
+      else if (k === "t" && state !== "idle") { e.preventDefault(); readText(); }
+      else if (k === "enter" && state === "review" && !t.closest(".skyr-flag")) { e.preventDefault(); apply(); }
+      else if (k === "escape" && (state === "review" || state === "text")) { e.preventDefault(); back(); }
+    });
+
+    // ---- dragging an area ----
+    let start: { x: number; y: number; id: number } | null = null;
+    stage.addEventListener("pointerdown", (e) => {
+      if ((e.target as Element).closest("button, .skyr-bar, .skyr-review")) return;
+      if (state === "text" && (e.target as Element).closest(".skyr-app")) return; // selecting words, not a new area
+      if (e.pointerType === "touch") return; // touch: a tap captures the whole chat (see click)
+      const r = sr();
+      start = { x: e.clientX - r.left, y: e.clientY - r.top, id: e.pointerId };
+      // keys (S, T, Enter, Esc) reach the demo after a drag
+      stage.focus({ preventScroll: true });
+      stage.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+    stage.addEventListener("pointermove", (e) => {
+      if (!start || e.pointerId !== start.id) return;
+      const r = sr();
+      const x = Math.max(0, Math.min(r.width, e.clientX - r.left)), y = Math.max(0, Math.min(r.height, e.clientY - r.top));
+      const w = Math.abs(x - start.x), h = Math.abs(y - start.y);
+      if (w < 4 && h < 4) return;
+      if (state !== "selected" || !bar.hidden) { clearFlags(); ocr.hidden = true; review.hidden = true; bar.hidden = true; setState("selected"); }
+      frac = { x: Math.min(x, start.x) / r.width, y: Math.min(y, start.y) / r.height, w: w / r.width, h: h / r.height };
+      drawSel();
+    });
+    const end = (e: PointerEvent) => {
+      if (!start || e.pointerId !== start.id) return;
+      start = null;
+      const s = selRect();
+      if (s.w < 24 || s.h < 16) {
+        // a click (or a tiny drag) captures the whole chat, like a click on a window in the app
+        selectAll();
+        return;
+      }
+      select(s.x, s.y, s.w, s.h);
+    };
+    stage.addEventListener("pointerup", end);
+    stage.addEventListener("pointercancel", () => (start = null));
+    stage.addEventListener("click", (e) => {
+      if ((e as PointerEvent).pointerType !== "touch" || state !== "idle") return;
+      if ((e.target as Element).closest("button")) return;
+      selectAll();
+    });
+
+    new ResizeObserver(() => { if (state !== "idle") drawSel(); }).observe(stage);
+  });
+</script>

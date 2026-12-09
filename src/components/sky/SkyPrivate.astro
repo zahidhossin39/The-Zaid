@@ -1,0 +1,69 @@
+---
+// Privacy, in one look: the complete list of what Sky Shot sends over the
+// network (two lines, one of them off by default), and what never leaves.
+// Checked against CODE_SIGNING_POLICY.md (privacy policy) and SECURITY.md.
+import { PRIVACY_URL, SECURITY_URL } from "../../scripts/sky-release";
+---
+
+<section class="skyp" id="privacy" aria-labelledby="skyp-title">
+  <div class="skyp-inner">
+    <div class="skyp-copy">
+      <p class="sky-eyebrow">Privacy</p>
+      <h2 class="sky-h2" id="skyp-title">Your screenshots <em>stay on your computer.</em></h2>
+      <p class="sky-lead">
+        No account, no tracking, no upload links. Reading text, blurring, drawing and your history all happen on
+        your computer. A redaction is burned into the pixels before the image is copied, saved or added to your
+        history.
+      </p>
+      <p class="skyp-links">
+        <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer">Privacy policy</a>
+        <a href={SECURITY_URL} target="_blank" rel="noopener noreferrer">How it's built to be safe</a>
+      </p>
+    </div>
+
+    <div class="skyp-log">
+      <p class="skyp-log-t"><span class="dot" aria-hidden="true"></span>Everything Sky Shot sends</p>
+      <ol class="skyp-rows">
+        <li>
+          <span class="skyp-k">Update check</span>
+          <span class="skyp-v">A small file (<code>latest.json</code>) from GitHub, a few seconds after start and when you press Check for updates. Nothing about you or your shots goes with it.</span>
+        </li>
+        <li>
+          <span class="skyp-k">AI re-read <span class="sky-tag">Off</span></span>
+          <span class="skyp-v">Only if you add your own Claude or Gemini key and press the button: that one cropped, already-redacted image, to the provider you picked. The key stays in your system's keychain.</span>
+        </li>
+      </ol>
+      <p class="skyp-never"><b>Never sent:</b> your screenshots, the text in them, your history, usage data.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .skyp-inner { display: grid; gap: 1.6rem; }
+  .skyp-links { display: flex; flex-wrap: wrap; gap: 0.2rem 1.4rem; margin: 0.6rem 0 0; font-size: 0.92rem; }
+  .skyp-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-text); text-decoration: underline; text-decoration-color: rgba(230, 244, 247, 0.3); text-underline-offset: 4px; }
+  .skyp-links a:hover { color: var(--sky-amber); text-decoration-color: currentColor; }
+
+  .skyp-log {
+    padding: 1.3rem 1.4rem;
+    border-radius: 20px;
+    border: 1px solid var(--sky-line);
+    background:
+      radial-gradient(120% 80% at 100% 0%, rgba(130, 211, 227, 0.08), transparent 60%),
+      var(--sky-card);
+    font-size: 0.9rem;
+  }
+  .skyp-log-t { display: flex; align-items: center; gap: 0.55rem; margin: 0; font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--sky-teal); }
+  .skyp-log-t .dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #4ade80; box-shadow: 0 0 10px rgba(74, 222, 128, 0.7); }
+  .skyp-rows { display: grid; margin: 0.9rem 0 0; padding: 0; list-style: none; counter-reset: r; }
+  .skyp-rows li { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 1rem; padding: 0.85rem 0; border-top: 1px solid var(--sky-line); }
+  .skyp-k { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-weight: 600; }
+  .skyp-v { color: var(--color-muted); line-height: 1.55; text-wrap: pretty; }
+  .skyp-v code { font-family: var(--font-mono); font-size: 0.85em; color: var(--color-text); }
+  .skyp-never { margin: 0; padding-top: 0.85rem; border-top: 1px solid var(--sky-line); color: var(--color-muted); }
+  .skyp-never b { color: var(--color-text); font-weight: 600; }
+
+  @media (max-width: 480px) {
+    .skyp-rows li { grid-template-columns: minmax(0, 1fr); gap: 0.3rem; }
+  }
+</style>

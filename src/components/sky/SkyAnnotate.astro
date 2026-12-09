@@ -1,0 +1,227 @@
+---
+// Annotate: a settings screen gets marked up the way a how-to does it:
+// numbered steps, a box, a highlighter, a pen circle that snaps clean, and an
+// arrow from a note. Each mark draws itself once when the section comes into
+// view; the tool buttons draw their mark again. No JS / reduced motion: the
+// finished drawing.
+const tools = [
+  { id: "pen", key: "D", name: "Pen", note: "Hold still and a rough circle snaps clean." },
+  { id: "arrow", key: "A", name: "Arrow", note: "Point at the one thing." },
+  { id: "box", key: "O", name: "Box", note: "An outline, inside stays readable." },
+  { id: "mark", key: "H", name: "Highlighter", note: "Blends like a marker." },
+  { id: "note", key: "W", name: "Text", note: "A note you can edit later." },
+  { id: "steps", key: "N", name: "Steps", note: "Delete one, the rest renumber." },
+] as const;
+---
+
+<section class="skya" id="annotate" aria-labelledby="skya-title">
+  <div class="skya-inner">
+    <figure class="skya-fig">
+      <svg class="skya-svg" viewBox="0 0 640 400" role="img" aria-labelledby="skya-alt" data-skya-svg>
+        <title id="skya-alt">A settings screen marked up as a how-to: step 1 on Wi-Fi in the sidebar, a box around the Wi-Fi switch, step 2 and a yellow highlight on the network name, a pen circle around Show, and an arrow from the note "Save last" to the Save button, marked step 3.</title>
+        <defs>
+          <linearGradient id="skya-wall" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#0f3442" /><stop offset="0.7" stop-color="#2a5f68" /><stop offset="1" stop-color="#9c825a" />
+          </linearGradient>
+          <marker id="skya-head" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+            <path d="M0 0 10 5 0 10 2.5 5Z" fill="#e5484d" />
+          </marker>
+        </defs>
+        <rect width="640" height="400" rx="16" fill="url(#skya-wall)" />
+        <!-- the app window -->
+        <g class="skya-ui">
+          <rect x="36" y="30" width="568" height="340" rx="12" fill="#fbfcfc" />
+          <path d="M36 42a12 12 0 0 1 12-12h544a12 12 0 0 1 12 12v18H36Z" fill="#eef3f4" />
+          <circle cx="54" cy="45" r="4.5" fill="#d3dade" /><circle cx="68" cy="45" r="4.5" fill="#d3dade" /><circle cx="82" cy="45" r="4.5" fill="#d3dade" />
+          <text x="320" y="49" text-anchor="middle" class="t-dim">Settings</text>
+          <rect x="36" y="60" width="150" height="310" fill="#f4f7f8" />
+          <path d="M36 358V370a12 12 0 0 0 12 12" fill="none" />
+          <rect x="48" y="78" width="126" height="28" rx="7" fill="#dbeff3" />
+          <text x="62" y="97" class="t-side t-on">Wi-Fi</text>
+          <text x="62" y="129" class="t-side">Bluetooth</text>
+          <text x="62" y="159" class="t-side">Display</text>
+          <text x="62" y="189" class="t-side">Sound</text>
+          <text x="62" y="219" class="t-side">Privacy</text>
+          <text x="214" y="102" class="t-h">Wi-Fi</text>
+          <rect x="214" y="124" width="360" height="44" rx="9" fill="#fff" stroke="#e3e9eb" />
+          <text x="230" y="151" class="t-row">Wi-Fi</text>
+          <rect x="512" y="136" width="42" height="22" rx="11" fill="#006876" /><circle cx="543" cy="147" r="8" fill="#fff" />
+          <rect x="214" y="178" width="360" height="44" rx="9" fill="#fff" stroke="#e3e9eb" />
+          <text x="230" y="205" class="t-row">Network</text>
+          <text x="440" y="205" class="t-val">Home-5G</text>
+          <path d="m536 198 5 5 5-5" fill="none" stroke="#7b8a91" stroke-width="1.6" stroke-linecap="round" />
+          <rect x="214" y="232" width="360" height="44" rx="9" fill="#fff" stroke="#e3e9eb" />
+          <text x="230" y="259" class="t-row">Password</text>
+          <text x="404" y="260" class="t-val">••••••••••</text>
+          <text x="520" y="259" class="t-link">Show</text>
+          <rect x="482" y="314" width="92" height="36" rx="18" fill="#006876" />
+          <text x="528" y="337" text-anchor="middle" class="t-btn">Save</text>
+        </g>
+
+        <!-- the marks -->
+        <g class="skya-marks">
+          <rect class="m m-mark" data-mark="mark" x="432" y="188" width="96" height="24" rx="3" fill="#ffd400" opacity="0.55" style="mix-blend-mode: multiply" />
+          <rect class="m m-box" data-mark="box" x="503" y="129" width="60" height="36" rx="6" fill="none" stroke="#e5484d" stroke-width="3" pathLength="1" />
+          <path class="m m-pen" data-mark="pen" pathLength="1" fill="none" stroke="#e5484d" stroke-width="3.4" stroke-linecap="round" d="M549 248c-6-6-27-8-40-4-12 4-18 12-14 19 5 9 26 11 42 7 13-3 21-10 18-18-2-5-8-8-16-9" />
+          <g class="m m-note" data-mark="note">
+            <rect x="214" y="306" width="132" height="38" rx="8" fill="#fff4c2" stroke="#e8cf5f" />
+            <text x="230" y="330" class="t-note">Save last</text>
+          </g>
+          <path class="m m-arrow" data-mark="arrow" pathLength="1" fill="none" stroke="#e5484d" stroke-width="3" stroke-linecap="round" marker-end="url(#skya-head)" d="M352 326c38 0 70-2 118 4" />
+          <g class="m m-steps" data-mark="steps">
+            <g class="step"><circle cx="40" cy="92" r="14" fill="#e5484d" /><text x="40" y="97.5" text-anchor="middle" class="t-step">1</text></g>
+            <g class="step"><circle cx="200" cy="200" r="14" fill="#e5484d" /><text x="200" y="205.5" text-anchor="middle" class="t-step">2</text></g>
+            <g class="step"><circle cx="586" cy="314" r="14" fill="#e5484d" /><text x="586" y="319.5" text-anchor="middle" class="t-step">3</text></g>
+          </g>
+        </g>
+      </svg>
+    </figure>
+
+    <div class="skya-copy">
+      <p class="sky-eyebrow">Mark it up</p>
+      <h2 class="sky-h2" id="skya-title">Point at the thing. <em>Number the steps.</em></h2>
+      <p class="sky-lead">
+        Every tool sits next to your selection, so a how-to takes seconds. The pen follows a tablet's pressure,
+        and every mark stays editable until you save: move it, recolour it or delete it.
+      </p>
+      <ul class="skya-tools" aria-label="Drawing tools">
+        {tools.map((t) => (
+          <li>
+            <button type="button" class="skya-tool" data-skya-tool={t.id} aria-describedby={`skya-n-${t.id}`}>
+              <kbd>{t.key}</kbd><span class="skya-tool-name">{t.name}</span>
+            </button>
+            <span class="skya-tool-note" id={`skya-n-${t.id}`}>{t.note}</span>
+          </li>
+        ))}
+      </ul>
+      <p class="sr-only" aria-live="polite" data-skya-live></p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .skya-inner {
+    max-width: var(--sky-max);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: center;
+  }
+  .skya-fig { margin: 0; min-width: 0; }
+  .skya-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 16px;
+    box-shadow: 0 0 0 1px rgba(196, 226, 235, 0.14), 0 40px 80px -40px rgba(0, 0, 0, 0.8), 0 0 120px -50px rgba(255, 181, 60, 0.3);
+  }
+  .skya-svg text { font-family: var(--font-sans); }
+  .t-dim { font-size: 11px; fill: #6b7a81; font-weight: 500; }
+  .t-side { font-size: 12.5px; fill: #3f484a; }
+  .t-on { font-weight: 600; fill: #004e59; }
+  .t-h { font-size: 19px; font-weight: 600; fill: #171d1e; }
+  .t-row { font-size: 13px; fill: #171d1e; font-weight: 500; }
+  .t-val { font-size: 13px; fill: #3f484a; }
+  .t-link { font-size: 13px; fill: #006876; font-weight: 600; }
+  .t-btn { font-size: 13px; fill: #fff; font-weight: 600; }
+  .t-note { font-size: 15px; fill: #5a4300; font-weight: 600; font-style: italic; }
+  .t-step { font-size: 14px; fill: #fff; font-weight: 700; }
+
+  .skya-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.35rem 1rem; margin: 1.4rem 0 0; padding: 0; list-style: none; }
+  .skya-tools li { display: grid; gap: 0; align-content: start; }
+  .skya-tool {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    justify-self: start;
+    min-height: 44px;
+    padding: 0 0.8rem 0 0.45rem;
+    margin-left: -0.45rem;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: var(--color-text);
+    font: 600 0.95rem/1 var(--font-sans);
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .skya-tool:hover, .skya-tool.is-on { background: rgba(255, 181, 60, 0.1); }
+  .skya-tool:focus-visible { outline: 2px solid var(--sky-amber); outline-offset: 1px; }
+  .skya-tool kbd { color: var(--sky-amber); border-color: rgba(255, 181, 60, 0.4); }
+  .skya-tool-note { color: var(--color-muted); font-size: 0.86rem; line-height: 1.5; text-wrap: pretty; }
+
+  /* the drawing animates only with JS; JS sets these start states itself */
+  .skya-marks .m { transition: opacity 0.3s ease; }
+  .skya-svg.is-focus .m:not(.is-focus) { opacity: 0.25; }
+
+  @media (max-width: 960px) {
+    .skya-inner { grid-template-columns: minmax(0, 1fr); }
+    .skya-copy { order: -1; max-width: 40rem; }
+  }
+  @media (max-width: 480px) {
+    .skya-tools { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+
+<script>
+  import { whenNear, loadGsap } from "../../scripts/near";
+
+  const svg = document.querySelector<SVGSVGElement>("[data-skya-svg]")!;
+  const live = document.querySelector<HTMLElement>("[data-skya-live]")!;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const NAMES: Record<string, string> = { pen: "Pen circle", arrow: "Arrow", box: "Box", mark: "Highlight", note: "Text note", steps: "Numbered steps" };
+  const ORDER = ["steps", "box", "mark", "pen", "note", "arrow"];
+
+  whenNear(svg, async () => {
+    const gsap = await loadGsap();
+    const mark = (id: string) => svg.querySelector<SVGElement>(`[data-mark="${id}"]`)!;
+
+    // one timeline per mark, so a tool button can draw its own again
+    const draw = (id: string): gsap.core.Timeline => {
+      const el = mark(id);
+      const tl = gsap.timeline();
+      if (id === "pen" || id === "arrow" || id === "box") {
+        tl.fromTo(el, { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: id === "pen" ? 0.7 : 0.55, ease: "power2.inOut" });
+      } else if (id === "mark") {
+        tl.fromTo(el, { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 0.5, ease: "power2.out" });
+      } else if (id === "note") {
+        tl.fromTo(el, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" });
+      } else {
+        tl.fromTo(el.querySelectorAll(".step"), { scale: 0, transformOrigin: "50% 50%" }, { scale: 1, duration: 0.45, ease: "back.out(2.2)", stagger: 0.18 });
+      }
+      return tl;
+    };
+
+    if (!still) {
+      // start blank, then draw the whole how-to once when it scrolls into view
+      const all = gsap.timeline({ paused: true });
+      ORDER.forEach((id, i) => all.add(draw(id), i * 0.42));
+      all.progress(0).pause();
+      const io = new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        all.play();
+      }, { threshold: 0.45 });
+      io.observe(svg);
+    }
+
+    // tool buttons: focus that mark and draw it again
+    let t: number | undefined;
+    document.querySelectorAll<HTMLButtonElement>("[data-skya-tool]").forEach((b) =>
+      b.addEventListener("click", () => {
+        const id = b.dataset.skyaTool!;
+        svg.querySelectorAll(".m").forEach((m) => m.classList.toggle("is-focus", m === mark(id)));
+        document.querySelectorAll(".skya-tool").forEach((x) => x.classList.toggle("is-on", x === b));
+        svg.classList.add("is-focus");
+        if (!still) draw(id);
+        live.textContent = `${NAMES[id]} shown on the screenshot.`;
+        window.clearTimeout(t);
+        t = window.setTimeout(() => {
+          svg.classList.remove("is-focus");
+          document.querySelectorAll(".skya-tool").forEach((x) => x.classList.remove("is-on"));
+        }, 2400);
+      })
+    );
+  });
+</script>

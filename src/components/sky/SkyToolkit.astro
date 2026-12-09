@@ -1,0 +1,396 @@
+---
+// The rest of the toolbox, as a bento: scrolling capture (a tall page
+// stitching itself), the pinning shelf, the zoom loupe and colour picker
+// (a real format switch and a real contrast number), text grab with the
+// optional AI re-read, and double-tap to capture. Each visual plays once when
+// it comes into view; reduced motion and no JS show the finished frame.
+
+// colour maths for the picker card, done at build time
+const hex = "#FFB53C";
+const other = "#0B2A36";
+const toRgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const [r, g, b] = toRgb(hex);
+const hsl = (() => {
+  const [R, G, B] = [r, g, b].map((v) => v / 255);
+  const max = Math.max(R, G, B), min = Math.min(R, G, B), l = (max + min) / 2, d = max - min;
+  const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+  let h = 0;
+  if (d) h = max === R ? ((G - B) / d) % 6 : max === G ? (B - R) / d + 2 : (R - G) / d + 4;
+  return `hsl(${Math.round((h * 60 + 360) % 360)} ${Math.round(s * 100)}% ${Math.round(l * 100)}%)`;
+})();
+const lin = (v: number) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+const oklch = (() => {
+  const [R, G, B] = [r, g, b].map(lin);
+  const l = Math.cbrt(0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * B);
+  const m = Math.cbrt(0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * B);
+  const s = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B);
+  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+  const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+  const Bb = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  const C = Math.hypot(A, Bb), H = ((Math.atan2(Bb, A) * 180) / Math.PI + 360) % 360;
+  return `oklch(${(L * 100).toFixed(1)}% ${C.toFixed(3)} ${H.toFixed(1)})`;
+})();
+const lum = (h: string) => { const [R, G, B] = toRgb(h).map(lin); return 0.2126 * R + 0.7152 * G + 0.0722 * B; };
+const ratio = (() => { const a = lum(hex), c = lum(other); return (Math.max(a, c) + 0.05) / (Math.min(a, c) + 0.05); })();
+const grade = ratio >= 7 ? "AAA" : ratio >= 4.5 ? "AA" : ratio >= 3 ? "AA large" : "Fails";
+const formats = [["HEX", hex], ["RGB", `rgb(${r} ${g} ${b})`], ["HSL", hsl], ["OKLCH", oklch]];
+
+// the loupe: 9 x 9 "pixels" around the picked one, a slice of a sunset gradient
+const loupe = Array.from({ length: 81 }, (_, i) => {
+  const x = i % 9, y = Math.floor(i / 9);
+  const t = (y + x * 0.25) / 11;
+  const mix = (a: number, c: number) => Math.round(a + (c - a) * t);
+  return `rgb(${mix(130, 255)} ${mix(211, 160)} ${mix(227, 50)})`;
+});
+loupe[40] = hex;
+
+// scrolling capture: lines on the "page"
+const lines = Array.from({ length: 22 }, (_, i) => ({ w: 40 + ((i * 37) % 50), head: i % 6 === 0 }));
+---
+
+<section class="skyt" id="more" aria-labelledby="skyt-title">
+  <div class="skyt-inner">
+    <header class="skyt-head">
+      <p class="sky-eyebrow">Also in the box</p>
+      <h2 class="sky-h2" id="skyt-title">Small tools for <em>everything after the shot.</em></h2>
+    </header>
+
+    <div class="skyt-grid">
+      <!-- scrolling capture -->
+      <article class="skyt-card skyt-card--scroll" aria-labelledby="skyt-scroll-t">
+        <div class="skyt-vis skyt-scroll" aria-hidden="true" data-skyt-play>
+          <div class="sc-win">
+            <div class="sc-bar"><i></i><i></i><i></i></div>
+            <div class="sc-view">
+              <div class="sc-page">
+                {lines.map((l) => <span class:list={["sc-line", { "sc-line--h": l.head }]} style={`width:${l.w}%`}></span>)}
+              </div>
+              <div class="sc-composer">Message</div>
+            </div>
+          </div>
+          <div class="sc-out">
+            <div class="sc-strip">
+              {Array.from({ length: 6 }, (_, i) => (
+                <span class="sc-frame" style={`--i:${i}`}>
+                  {Array.from({ length: 4 }, (_, j) => <span class="sc-line" style={`width:${40 + (((i * 4 + j) * 37) % 50)}%`}></span>)}
+                </span>
+              ))}
+              <span class="sc-composer sc-composer--end">Message</span>
+            </div>
+            <span class="sc-size">1421 × 4820</span>
+          </div>
+        </div>
+        <div class="skyt-text">
+          <h3 class="skyt-h" id="skyt-scroll-t"><kbd>L</kbd> Scrolling capture</h3>
+          <p>It scrolls a long page, chat or document for you and stitches one tall image. A sticky bar, like a chat's message box, appears once at the end, not on every frame. <kbd>Esc</kbd> stops it early.</p>
+          <p class="skyt-os"><span class="sky-tag">Windows</span> <span class="sky-tag">Mac</span> <span class="sky-tag">Linux on X11</span></p>
+        </div>
+      </article>
+
+      <!-- pinning shelf -->
+      <article class="skyt-card skyt-card--shelf" aria-labelledby="skyt-shelf-t">
+        <div class="skyt-vis skyt-shelf" aria-hidden="true" data-skyt-play>
+          <div class="sh-rail">
+            <span class="sh-grip"></span>
+            <span class="sh-thumb sh-thumb--a"></span>
+            <span class="sh-thumb sh-thumb--b"></span>
+            <span class="sh-thumb sh-thumb--c"></span>
+          </div>
+          <div class="sh-chat">
+            <span class="sh-bubble"></span>
+            <span class="sh-bubble sh-bubble--me"></span>
+            <span class="sh-drop">Drop here</span>
+          </div>
+          <span class="sh-fly"></span>
+          <svg class="sh-cursor" viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.5L10 19z" /></svg>
+        </div>
+        <div class="skyt-text">
+          <h3 class="skyt-h" id="skyt-shelf-t"><kbd>F</kbd> Pinning shelf</h3>
+          <p>With Pinning on, each shot also waits on a small shelf at the screen's edge. Drag one into a chat, an email or a doc; once dropped, it leaves the shelf.</p>
+        </div>
+      </article>
+
+      <!-- loupe and colour picker -->
+      <article class="skyt-card skyt-card--color" aria-labelledby="skyt-color-t" data-skyt-color>
+        <div class="skyt-vis skyt-color">
+          <div class="cp-loupe" aria-hidden="true">
+            {loupe.map((c, i) => <i style={`background:${c}`} class:list={{ on: i === 40 }}></i>)}
+          </div>
+          <div class="cp-read">
+            <div class="cp-row">
+              <span class="cp-swatch" style={`background:${hex}`} aria-hidden="true"></span>
+              <output class="cp-val" data-skyt-val aria-live="polite">{hex}</output>
+            </div>
+            <button type="button" class="cp-fmt" data-skyt-fmt data-formats={JSON.stringify(formats)} aria-label="Colour format: HEX. Change format">
+              <span data-skyt-fmt-label>HEX</span> <kbd aria-hidden="true">Tab</kbd>
+            </button>
+            <p class="cp-contrast">
+              <span class="cp-pair" aria-hidden="true"><i style={`background:${hex}`}></i><i style={`background:${other}`}></i></span>
+              Contrast {ratio.toFixed(1)}:1 <b>{grade}</b>
+            </p>
+          </div>
+        </div>
+        <div class="skyt-text">
+          <h3 class="skyt-h" id="skyt-color-t"><kbd>I</kbd> Colour picker and loupe</h3>
+          <p>Click any pixel to copy its colour as HEX, RGB, HSL or OKLCH. Pick two and it shows their WCAG contrast. <kbd>Z</kbd> brings up an 8x loupe for exact edges.</p>
+        </div>
+      </article>
+
+      <!-- text grab + AI re-read -->
+      <article class="skyt-card skyt-card--text" aria-labelledby="skyt-text-t">
+        <div class="skyt-vis skyt-grab" aria-hidden="true" data-skyt-play>
+          <div class="tg-img"><span class="tg-sel"></span><span class="tg-word">Order #48213</span><span class="tg-word tg-word--2">ships Tuesday</span></div>
+          <div class="tg-clip"><span class="tg-ic"></span>Order #48213 ships Tuesday</div>
+        </div>
+        <div class="skyt-text">
+          <h3 class="skyt-h" id="skyt-text-t">Grab text, skip the picture</h3>
+          <p>Press the text key, drag, and the words go straight to your clipboard, read on your computer (Windows OCR, Apple Vision, or ocrs on Linux).</p>
+          <p class="skyt-sub">Handwriting? <b>Re-read with AI</b> uses your own Claude or Gemini key and sends only that image, only when you press it.</p>
+        </div>
+      </article>
+
+      <!-- little things -->
+      <article class="skyt-card skyt-card--small" aria-labelledby="skyt-small-t">
+        <h3 class="skyt-h" id="skyt-small-t">And the little things</h3>
+        <ul class="skyt-list">
+          <li><b>Double-tap Right Ctrl</b> to capture (Right Cmd on a Mac; off until you turn it on; not on Wayland)</li>
+          <li>Every screen at once, sharp at any scaling</li>
+          <li>Click a window to capture just that window (Windows and Mac)</li>
+          <li>Light and dark</li>
+          <li>Updates itself, signature checked</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+  .skyt-inner { max-width: var(--sky-max); margin: 0 auto; }
+  .skyt-head { max-width: 46rem; }
+  .skyt-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+  .skyt-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+    padding: 0.8rem;
+    border-radius: 20px;
+    border: 1px solid var(--sky-line);
+    background: linear-gradient(180deg, rgba(20, 38, 51, 0.7), rgba(12, 24, 34, 0.7));
+    overflow: hidden;
+  }
+  .skyt-card--scroll { grid-column: span 3; grid-row: span 3; }
+  .skyt-card--shelf, .skyt-card--color, .skyt-card--text { grid-column: span 3; }
+  .skyt-card--small { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 0.6rem 1.6rem; padding: 0.9rem 1.3rem; }
+  .skyt-card--small .skyt-h { flex: none; font-size: 0.95rem; }
+  .skyt-card--small .skyt-list { display: flex; flex-wrap: wrap; gap: 0.4rem 1.6rem; margin: 0; }
+  .skyt-card--shelf, .skyt-card--color, .skyt-card--text { flex-direction: row; align-items: center; }
+  .skyt-card--shelf .skyt-vis, .skyt-card--color .skyt-vis, .skyt-card--text .skyt-vis { flex: 0 0 44%; }
+  .skyt-list b { color: var(--color-text); font-weight: 600; }
+  .skyt-text { padding: 0 0.4rem 0.3rem; }
+  .skyt-h { display: flex; align-items: center; gap: 0.55rem; margin: 0; font-size: 1.05rem; font-weight: 600; letter-spacing: -0.01em; }
+  .skyt-h kbd { color: var(--sky-amber); border-color: rgba(255, 181, 60, 0.4); }
+  .skyt-text p { margin: 0.45rem 0 0; color: var(--color-muted); font-size: 0.9rem; line-height: 1.55; text-wrap: pretty; }
+  .skyt-text p kbd { font-size: 0.72em; }
+  .skyt-text .skyt-sub { padding-top: 0.45rem; border-top: 1px solid var(--sky-line); }
+  .skyt-sub b { color: var(--color-text); font-weight: 600; }
+  .skyt-os { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .skyt-vis { position: relative; border-radius: 14px; overflow: hidden; background: linear-gradient(180deg, #0d2b39, #1d4a55 70%, #6f6a52); }
+
+  /* ---- scrolling capture ---- */
+  .skyt-scroll { flex: 1; min-height: 240px; display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 1rem; padding: 1.2rem; align-items: start; }
+  .sc-win { border-radius: 10px; background: #fbfcfc; overflow: hidden; box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.6); }
+  .sc-bar { display: flex; gap: 5px; padding: 8px 10px; background: #eef3f4; }
+  .sc-bar i { width: 7px; height: 7px; border-radius: 50%; background: #d3dade; }
+  .sc-view { position: relative; height: 190px; overflow: hidden; }
+  .sc-page { display: grid; gap: 9px; padding: 12px 14px 60px; }
+  .sc-line { display: block; height: 7px; border-radius: 4px; background: #d9e1e4; }
+  .sc-line--h { height: 10px; background: #8fc9d4; margin-top: 4px; }
+  .sc-composer { position: absolute; left: 10px; right: 10px; bottom: 8px; padding: 5px 8px; border-radius: 6px; border: 1px solid #dfe5e7; background: #fff; color: #8a979d; font: 9px/1.2 var(--font-sans); }
+  .sc-out { position: relative; display: grid; justify-items: center; gap: 0.5rem; }
+  .sc-strip { position: relative; width: 78%; display: grid; gap: 0; padding: 6px 8px 30px; border-radius: 6px; background: #fbfcfc; box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.6), 0 0 0 1.5px var(--sky-teal); }
+  .sc-frame { display: grid; gap: 6px; padding: 5px 0; border-bottom: 1px dashed rgba(0, 104, 118, 0.25); }
+  .sc-frame .sc-line { height: 5px; }
+  .sc-composer--end { bottom: 6px; left: 6px; right: 6px; font-size: 8px; }
+  .sc-size { padding: 0.1rem 0.45rem; border-radius: 5px; background: rgba(4, 11, 18, 0.75); color: #e6f4f7; font: 0.68rem var(--font-mono); }
+  :global(.js) .skyt-scroll:not(.is-done) .sc-frame { opacity: 0; transform: translateY(-6px); }
+  :global(.js) .skyt-scroll:not(.is-done) .sc-composer--end, :global(.js) .skyt-scroll:not(.is-done) .sc-size { opacity: 0; }
+  .skyt-scroll.is-playing .sc-page { animation: sc-scroll 2.6s cubic-bezier(.45, 0, .3, 1) both; }
+  .skyt-scroll.is-playing .sc-frame { animation: sc-frame 0.35s ease both; animation-delay: calc(var(--i) * 0.4s + 0.2s); }
+  .skyt-scroll.is-playing :is(.sc-composer--end, .sc-size) { animation: sc-frame 0.4s ease 2.7s both; }
+  @keyframes sc-scroll { to { transform: translateY(-150px); } }
+  @keyframes sc-frame { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+  .skyt-scroll.is-done .sc-page { transform: translateY(-150px); }
+
+  /* ---- shelf ---- */
+  .skyt-shelf { align-self: stretch; min-height: 150px; }
+  .sh-rail { position: absolute; left: 10px; top: 50%; display: grid; gap: 7px; padding: 7px; border-radius: 10px; background: rgba(240, 245, 247, 0.92); box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6); transform: translateY(-50%); }
+  .sh-grip { width: 46px; height: 5px; margin: 0 auto 2px; border-radius: 3px; background: #c3ced2; }
+  .sh-thumb { width: 54px; height: 36px; border-radius: 5px; background: linear-gradient(135deg, #82d3e3, #ffb53c); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08); }
+  .sh-thumb--b { background: linear-gradient(135deg, #f38b6b, #ffd49a); }
+  .sh-thumb--c { background: linear-gradient(135deg, #0b2a36, #82d3e3); }
+  .sh-chat { position: absolute; right: 10px; top: 14px; bottom: 14px; width: 52%; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; padding: 10px; border-radius: 10px; background: #fbfcfc; }
+  .sh-bubble { width: 70%; height: 16px; border-radius: 8px; background: #e7edef; }
+  .sh-bubble--me { align-self: flex-end; width: 55%; background: #cdeef4; }
+  .sh-drop { align-self: flex-end; display: grid; place-items: center; width: 62px; height: 40px; border-radius: 6px; border: 1.5px dashed #82b9c4; color: #5d8f99; font: 9px var(--font-sans); }
+  .sh-fly { position: absolute; left: 17px; top: calc(50% - 4px); width: 54px; height: 36px; border-radius: 5px; background: linear-gradient(135deg, #f38b6b, #ffd49a); box-shadow: 0 10px 20px -6px rgba(0, 0, 0, 0.5); opacity: 0; }
+  .sh-cursor { position: absolute; left: 40px; top: calc(50% + 8px); width: 18px; height: 18px; fill: #fff; stroke: #111; stroke-width: 1.4; opacity: 0; }
+  .skyt-shelf.is-playing .sh-fly { animation: sh-fly 1.6s cubic-bezier(.5, 0, .2, 1) 0.3s both; }
+  .skyt-shelf.is-playing .sh-cursor { animation: sh-cur 1.6s cubic-bezier(.5, 0, .2, 1) 0.3s both; }
+  .skyt-shelf.is-playing .sh-thumb--b { animation: sh-gone 0.2s ease 0.35s both; }
+  .skyt-shelf.is-playing .sh-drop { animation: sh-drop 0.4s ease 1.7s both; }
+  @keyframes sh-fly { 0% { opacity: 1; transform: none; } 85% { opacity: 1; transform: translate(var(--dx, 210px), var(--dy, 38px)) rotate(-4deg); } 100% { opacity: 1; transform: translate(var(--dx, 210px), var(--dy, 38px)); } }
+  @keyframes sh-cur { 0% { opacity: 1; transform: none; } 85% { opacity: 1; transform: translate(var(--dx, 210px), var(--dy, 38px)); } 100% { opacity: 0; transform: translate(var(--dx, 210px), var(--dy, 38px)); } }
+  @keyframes sh-gone { to { opacity: 0.25; } }
+  @keyframes sh-drop { to { border-color: transparent; color: transparent; } }
+  /* the finished frame: the shot sits in the chat */
+  .skyt-shelf.is-done .sh-fly { opacity: 1; transform: translate(var(--dx, 210px), var(--dy, 38px)); }
+  .skyt-shelf.is-done .sh-thumb--b { opacity: 0.25; }
+  .skyt-shelf.is-done .sh-drop { border-color: transparent; color: transparent; }
+
+  /* ---- colour picker ---- */
+  .skyt-color { display: flex; align-items: center; gap: 1rem; padding: 1rem; align-self: stretch; }
+  .cp-loupe { flex: none; display: grid; grid-template-columns: repeat(9, 1fr); width: 108px; height: 108px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 3px #fff, 0 12px 30px -10px rgba(0, 0, 0, 0.7); }
+  .cp-loupe i { display: block; }
+  .cp-loupe i.on { box-shadow: inset 0 0 0 1.5px #fff, inset 0 0 0 2.5px #000; }
+  .cp-read { display: grid; gap: 0.45rem; min-width: 0; }
+  .cp-row { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+  .cp-swatch { flex: none; width: 1.1rem; height: 1.1rem; border-radius: 4px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.3); }
+  .cp-val { font: 600 0.84rem var(--font-mono); color: #fff; overflow-wrap: anywhere; }
+  .cp-fmt {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 36px;
+    padding: 0 0.7rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(4, 11, 18, 0.5);
+    color: #fff;
+    font: 600 0.75rem var(--font-mono);
+    cursor: pointer;
+  }
+  .cp-fmt:hover { border-color: var(--sky-amber); }
+  .cp-fmt:focus-visible { outline: 2px solid var(--sky-amber); outline-offset: 2px; }
+  .cp-fmt kbd { font-size: 0.65rem; }
+  @media (pointer: coarse) { .cp-fmt { min-height: 44px; } }
+  .cp-contrast { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.45rem; margin: 0; color: #dfeef2; font-size: 0.76rem; white-space: nowrap; }
+  .cp-contrast b { padding: 0 0.35rem; border-radius: 4px; background: #2e6b30; color: #e8ffe8; font-size: 0.7rem; }
+  .cp-pair { display: inline-flex; }
+  .cp-pair i { width: 0.85rem; height: 0.85rem; border-radius: 3px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.3); }
+  .cp-pair i + i { margin-left: -0.25rem; }
+  :global(html:not(.js)) .cp-fmt { display: none; }
+
+  /* ---- text grab ---- */
+  .skyt-grab { display: grid; gap: 0.6rem; padding: 0.9rem; min-height: 130px; align-content: center; align-self: stretch; }
+  .tg-img { position: relative; display: grid; gap: 4px; padding: 12px 14px; border-radius: 8px; background: #fbfcfc; color: #1d2327; font: 600 13px/1.3 var(--font-sans); }
+  .tg-word--2 { font-weight: 400; color: #3f484a; }
+  .tg-sel { position: absolute; inset: 6px 30% 6px 8px; border: 1.5px solid var(--sky-teal-deep); background: rgba(0, 104, 118, 0.06); }
+  .tg-clip { display: flex; align-items: center; gap: 0.5rem; padding: 0.45rem 0.7rem; border-radius: 8px; background: rgba(4, 11, 18, 0.7); color: #e6f4f7; font: 0.75rem var(--font-mono); }
+  .tg-ic { width: 0.8rem; height: 0.95rem; border-radius: 2px; border: 1.5px solid var(--sky-teal); flex: none; }
+  :global(.js) .skyt-grab:not(.is-done) .tg-clip { opacity: 0; transform: translateY(6px); }
+  :global(.js) .skyt-grab:not(.is-done) .tg-sel { transform: scaleX(0); transform-origin: left; }
+  .skyt-grab.is-playing .tg-sel { animation: tg-sel 0.7s cubic-bezier(.5, 0, .2, 1) 0.2s both; }
+  .skyt-grab.is-playing .tg-clip { animation: sc-frame 0.4s ease 1s both; }
+  @keyframes tg-sel { from { transform: scaleX(0); transform-origin: left; } to { transform: none; transform-origin: left; } }
+
+  /* ---- double tap ---- */
+  .skyt-tap { display: grid; place-items: center; min-height: 150px; }
+  .tp-key { position: relative; z-index: 1; padding: 0.7rem 1.1rem; border-radius: 10px; background: #f4f7f8; color: #1d2327; font: 600 0.85rem var(--font-sans); box-shadow: 0 4px 0 #b8c4c8, 0 14px 30px -10px rgba(0, 0, 0, 0.6); }
+  .tp-ring { position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; border: 1.5px solid var(--sky-amber); opacity: 0; }
+  .skyt-tap.is-playing .tp-key { animation: tp-press 0.8s ease 0.2s both; }
+  .skyt-tap.is-playing .tp-ring { animation: tp-ring 0.7s ease-out 0.25s both; }
+  .skyt-tap.is-playing .tp-ring--2 { animation-delay: 0.6s; }
+  @keyframes tp-press { 0%, 40%, 100% { transform: none; box-shadow: 0 4px 0 #b8c4c8, 0 14px 30px -10px rgba(0, 0, 0, 0.6); } 20%, 60% { transform: translateY(3px); box-shadow: 0 1px 0 #b8c4c8, 0 8px 20px -10px rgba(0, 0, 0, 0.6); } }
+  @keyframes tp-ring { from { opacity: 0.9; transform: scale(0.4); } to { opacity: 0; transform: scale(1.2); } }
+
+  /* ---- little things ---- */
+  .skyt-list { display: grid; gap: 0.45rem; margin: 0.8rem 0 0; padding: 0; list-style: none; }
+  .skyt-list li { position: relative; padding-left: 1.3rem; color: var(--color-muted); font-size: 0.88rem; line-height: 1.45; }
+  .skyt-list li::before { content: ""; position: absolute; left: 0; top: 0.5em; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: linear-gradient(135deg, var(--sky-teal), var(--sky-amber)); }
+
+  @media (max-width: 1080px) {
+    .skyt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .skyt-card--scroll { grid-column: span 2; grid-row: auto; }
+    .skyt-card--small { flex-direction: column; align-items: flex-start; }
+    .skyt-card--shelf, .skyt-card--color { grid-column: span 2; }
+    .skyt-card--text, .skyt-card--small { grid-column: span 2; }
+  }
+  @media (max-width: 640px) {
+    .skyt-grid { grid-template-columns: minmax(0, 1fr); }
+    .skyt-card, .skyt-card--scroll, .skyt-card--shelf, .skyt-card--color, .skyt-card--text, .skyt-card--small { grid-column: auto; }
+    .skyt-card--shelf, .skyt-card--color, .skyt-card--text { flex-direction: column; align-items: stretch; }
+    .skyt-card--shelf .skyt-vis, .skyt-card--color .skyt-vis, .skyt-card--text .skyt-vis { flex: none; }
+    .skyt-scroll { min-height: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .skyt-vis * { animation: none !important; }
+  }
+</style>
+
+<script>
+  import { whenNear } from "../../scripts/near";
+
+  const root = document.querySelector<HTMLElement>(".skyt")!;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // each visual plays once when it's well into view; reduced motion jumps to the end
+  const vis = [...root.querySelectorAll<HTMLElement>("[data-skyt-play]")];
+  const shelf = root.querySelector<HTMLElement>(".skyt-shelf");
+  const aim = () => {
+    // the dragged shot flies from the shelf to the drop box, whatever the card's size
+    if (!shelf) return;
+    const fly = shelf.querySelector<HTMLElement>(".sh-fly")!, drop = shelf.querySelector<HTMLElement>(".sh-drop")!;
+    const a = fly.getBoundingClientRect(), b = drop.getBoundingClientRect();
+    if (!a.width) return;
+    // measure from the untransformed start point
+    const s = shelf.getBoundingClientRect();
+    const startX = s.left + 17, startY = a.top - (parseFloat(getComputedStyle(fly).transform.split(",")[5]) || 0);
+    shelf.style.setProperty("--dx", `${b.left + (b.width - a.width) / 2 - startX}px`);
+    shelf.style.setProperty("--dy", `${b.top + (b.height - a.height) / 2 - startY}px`);
+  };
+  if (still) {
+    vis.forEach((v) => v.classList.add("is-done"));
+    aim();
+  } else {
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        io.unobserve(e.target);
+        const el = e.target as HTMLElement;
+        if (el === shelf) aim();
+        el.classList.add("is-playing");
+        el.addEventListener("animationend", () => {
+          // after the last animation, hold the finished frame
+          window.clearTimeout(Number(el.dataset.t || 0));
+          el.dataset.t = String(window.setTimeout(() => { el.classList.add("is-done"); el.classList.remove("is-playing"); }, 120));
+        });
+      }
+    }, { threshold: 0.5 });
+    vis.forEach((v) => io.observe(v));
+  }
+  addEventListener("resize", aim, { passive: true });
+
+  // colour format switch: HEX, RGB, HSL, OKLCH (Tab in the app; a button here)
+  whenNear(root, () => {
+    const btn = root.querySelector<HTMLButtonElement>("[data-skyt-fmt]");
+    const val = root.querySelector<HTMLElement>("[data-skyt-val]");
+    const label = root.querySelector<HTMLElement>("[data-skyt-fmt-label]");
+    if (!btn || !val || !label) return;
+    const formats: [string, string][] = JSON.parse(btn.dataset.formats || "[]");
+    let i = 0;
+    btn.addEventListener("click", () => {
+      i = (i + 1) % formats.length;
+      label.textContent = formats[i][0];
+      val.textContent = formats[i][1];
+      btn.setAttribute("aria-label", `Colour format: ${formats[i][0]}. Change format`);
+    });
+  });
+</script>

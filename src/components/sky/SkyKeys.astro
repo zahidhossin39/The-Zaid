@@ -1,0 +1,180 @@
+---
+// Shortcuts per OS: a real tab list (arrow keys move between Windows, Mac
+// and Linux; the visitor's own system starts selected), then the keys in the
+// capture screen, which are the same everywhere. Defaults checked against
+// settings.rs (default_hotkeys, default_record_hotkey), hotkeys.rs (PAUSE) and
+// overlay.ts (the capture-screen key map).
+type Row = { what: string; keys: string[][]; note?: string; sep?: string };
+const OS: { id: "windows" | "mac" | "linux"; name: string; rows: Row[]; foot: string }[] = [
+  {
+    id: "windows", name: "Windows",
+    rows: [
+      { what: "Capture an area", keys: [["PrtSc"], ["Ctrl", "PrtSc"]], sep: "or", note: "the second while the Snipping Tool owns PrtSc (Windows 11's default)" },
+      { what: "Grab text only", keys: [["Ctrl", "PrtSc"], ["Ctrl", "Shift", "PrtSc"]], sep: "or", note: "the second while the Snipping Tool owns PrtSc" },
+      { what: "Record the screen", keys: [["Ctrl", "Alt", "R"]], note: "the same keys stop it" },
+      { what: "Pause recording", keys: [["Ctrl", "Alt", "P"]] },
+      { what: "Capture with one key", keys: [["Right Ctrl"], ["Right Ctrl"]], note: "double-tap, once it's on in Settings" },
+    ],
+    foot: "Settings shows which keys are active and lets you change any of them.",
+  },
+  {
+    id: "mac", name: "Mac",
+    rows: [
+      { what: "Capture an area", keys: [["Option", "S"]] },
+      { what: "Grab text only", keys: [["Option", "T"]] },
+      { what: "Capture with one key", keys: [["Right Cmd"], ["Right Cmd"]], note: "double-tap, once it's on in Settings" },
+      { what: "Copy, undo, save as", keys: [["Cmd", "C"], ["Cmd", "Z"], ["Cmd", "S"]], sep: "·" },
+    ],
+    foot: "Screen recording isn't on the Mac yet. Every shortcut can be changed in Settings.",
+  },
+  {
+    id: "linux", name: "Linux",
+    rows: [
+      { what: "Capture an area", keys: [["Ctrl", "PrtSc"]] },
+      { what: "Grab text only", keys: [["Ctrl", "Shift", "PrtSc"]] },
+      { what: "Record the screen", keys: [["Ctrl", "Alt", "R"]], note: "X11; on Wayland use the tray" },
+      { what: "Pause recording", keys: [["Ctrl", "Alt", "P"]], note: "X11; on Wayland use the tray" },
+    ],
+    foot: "On Wayland your desktop asks once to confirm the keys. Where it can't, bind a key to skyshot --capture in its keyboard settings.",
+  },
+];
+const capture: [string, string][] = [
+  ["V", "Select and move"], ["D", "Pen"], ["A", "Arrow"], ["O", "Box"], ["H", "Highlighter"], ["W", "Text note"],
+  ["N", "Numbered steps"], ["B", "Blur"], ["P", "Pixelate"], ["R", "Black box"], ["S", "Smart redact"], ["T", "Read the text"],
+  ["Z", "Zoom loupe"], ["I", "Colour picker"], ["F", "Pinning on or off"], ["L", "Scrolling capture"], ["M", "Record this area"], ["Enter", "Save and copy"],
+];
+---
+
+<section class="skyk" id="keys" aria-labelledby="skyk-title">
+  <div class="skyk-inner">
+    <div class="skyk-copy">
+      <p class="sky-eyebrow">Shortcuts</p>
+      <h2 class="sky-h2" id="skyk-title">Two keys to <em>a finished shot.</em></h2>
+      <p class="sky-lead">Defaults for your system. In the capture screen, one letter picks a tool, on every system.</p>
+    </div>
+
+    <div class="skyk-panel" data-skyk>
+      <div class="skyk-sys">
+      <div class="skyk-tabs" role="tablist" aria-label="Your system">
+        {OS.map((o, i) => (
+          <button type="button" role="tab" id={`skyk-tab-${o.id}`} aria-controls={`skyk-p-${o.id}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1} data-skyk-tab={o.id}>{o.name}</button>
+        ))}
+      </div>
+      {OS.map((o, i) => (
+        <div class="skyk-pane" role="tabpanel" id={`skyk-p-${o.id}`} aria-labelledby={`skyk-tab-${o.id}`} data-skyk-pane={o.id} hidden={i !== 0} tabindex="0">
+          <h3 class="skyk-nojs-h">{o.name}</h3>
+          <dl class="skyk-rows">
+            {o.rows.map((r) => (
+              <div>
+                <dt>{r.what}</dt>
+                <dd>
+                  <span class="skyk-combo">
+                    {r.keys.map((combo, ci) => (
+                      <>
+                        {ci > 0 && r.sep && <span class="skyk-or">{r.sep}</span>}
+                        {combo.map((k, ki) => (<>{ki > 0 && <span class="skyk-plus">+</span>}<kbd>{k}</kbd></>))}
+                      </>
+                    ))}
+                  </span>
+                  {r.note && <span class="skyk-note">{r.note}</span>}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <p class="skyk-foot">{o.foot}</p>
+        </div>
+      ))}
+      </div>
+
+      <div class="skyk-cap">
+        <h3 class="skyk-cap-t">In the capture screen</h3>
+        <ul class="skyk-grid">
+          {capture.map(([k, v]) => <li><kbd>{k}</kbd><span>{v}</span></li>)}
+        </ul>
+        <p class="skyk-cap-n">Scrolling capture isn't on Wayland, and Record is on Windows and Linux. <kbd>Esc</kbd> cancels anything.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .skyk-panel {
+    margin-top: 1.6rem;
+    border-radius: 20px;
+    border: 1px solid var(--sky-line);
+    background: var(--sky-card);
+    padding: 0.5rem 1.4rem 1.3rem;
+  }
+  .skyk-sys { min-width: 0; }
+  .skyk-tabs { display: flex; gap: 0.25rem; margin: 0.4rem 0 0.4rem; border-bottom: 1px solid var(--sky-line); }
+  .skyk-tabs button {
+    position: relative;
+    min-height: 44px;
+    padding: 0 1rem;
+    border: 0;
+    background: none;
+    color: var(--color-muted);
+    font: 600 0.92rem var(--font-sans);
+    cursor: pointer;
+  }
+  .skyk-tabs button:hover { color: var(--color-text); }
+  .skyk-tabs button[aria-selected="true"] { color: var(--color-text); }
+  .skyk-tabs button[aria-selected="true"]::after { content: ""; position: absolute; left: 0.6rem; right: 0.6rem; bottom: -1px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--sky-teal), var(--sky-amber)); }
+  .skyk-tabs button:focus-visible { outline: 2px solid var(--sky-amber); outline-offset: -4px; border-radius: 8px; }
+  .skyk-pane:focus-visible { outline: 2px solid var(--sky-amber); outline-offset: 4px; border-radius: 6px; }
+  .skyk-nojs-h { display: none; margin: 1rem 0 0; font-size: 0.95rem; }
+
+  .skyk-rows { margin: 0; }
+  .skyk-rows > div { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 0.3rem 1rem; align-items: baseline; padding: 0.55rem 0; border-bottom: 1px solid var(--sky-line); }
+  .skyk-rows dt { font-weight: 500; font-size: 0.92rem; }
+  .skyk-rows dd { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.8rem; }
+  .skyk-combo { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; }
+  .skyk-plus, .skyk-or { color: var(--color-muted); font-size: 0.8rem; }
+  .skyk-note { color: var(--color-muted); font-size: 0.82rem; line-height: 1.45; }
+  .skyk-foot { margin: 0.8rem 0 0; color: var(--color-muted); font-size: 0.85rem; line-height: 1.5; }
+
+  .skyk-cap { min-width: 0; margin-top: 1.1rem; padding-top: 1rem; border-top: 1px solid var(--sky-line); }
+  .skyk-cap-t { margin: 0 0 0.7rem; font-size: 0.95rem; font-weight: 600; }
+  .skyk-grid { display: flex; flex-wrap: wrap; gap: 0.45rem 1.1rem; margin: 0; padding: 0; list-style: none; }
+  .skyk-grid li { display: flex; align-items: center; gap: 0.45rem; font-size: 0.84rem; color: var(--color-muted); white-space: nowrap; }
+  .skyk-grid kbd { flex: none; min-width: 1.9em; }
+  .skyk-cap-n { margin: 0.9rem 0 0; color: var(--color-muted); font-size: 0.82rem; }
+
+  /* no JS: every system's keys, one after another */
+  :global(html:not(.js)) .skyk-tabs { display: none; }
+  :global(html:not(.js)) .skyk-pane { display: block !important; }
+  :global(html:not(.js)) .skyk-nojs-h { display: block; }
+
+  @media (max-width: 560px) {
+    .skyk-panel { padding: 0.4rem 1rem 1rem; }
+    .skyk-rows > div { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-skyk]")!;
+  const tabs = [...root.querySelectorAll<HTMLButtonElement>("[data-skyk-tab]")];
+  const panes = [...root.querySelectorAll<HTMLElement>("[data-skyk-pane]")];
+  const show = (id: string, focus = false) => {
+    tabs.forEach((t) => {
+      const on = t.dataset.skykTab === id;
+      t.setAttribute("aria-selected", String(on));
+      t.tabIndex = on ? 0 : -1;
+      if (on && focus) t.focus();
+    });
+    panes.forEach((p) => (p.hidden = p.dataset.skykPane !== id));
+  };
+  // the visitor's own system first
+  const os = document.documentElement.dataset.skyOs;
+  if (os === "mac" || os === "linux" || os === "windows") show(os);
+  tabs.forEach((t, i) => {
+    t.addEventListener("click", () => show(t.dataset.skykTab!));
+    t.addEventListener("keydown", (e) => {
+      const k = e.key;
+      const j = k === "ArrowRight" ? (i + 1) % tabs.length : k === "ArrowLeft" ? (i + tabs.length - 1) % tabs.length : k === "Home" ? 0 : k === "End" ? tabs.length - 1 : -1;
+      if (j < 0) return;
+      e.preventDefault();
+      show(tabs[j].dataset.skykTab!, true);
+    });
+  });
+</script>

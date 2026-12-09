@@ -1,0 +1,215 @@
+---
+// Screen recording: Windows since 1.3.0, Linux as a first test build in
+// 1.5.0, not on a Mac. The visual is what a recording leaves on screen,
+// which is almost nothing: red corners around the area (not in the video),
+// a dot on the tray icon with the timer, and the Pause/Stop card when you
+// click it. Under it, the three audio tracks. Plays once; the timer counts
+// a few seconds and stops.
+const bars = (seed: number, n: number, quiet = 0) =>
+  Array.from({ length: n }, (_, i) => {
+    const v = Math.abs(Math.sin(i * 0.61 + seed) * Math.cos(i * 0.23 + seed * 2));
+    return Math.max(0.08, quiet ? v * quiet : v);
+  });
+const tracks = [
+  { name: "Mix", note: "plays everywhere", lv: bars(1.3, 64) },
+  { name: "Mic", note: "your voice", lv: bars(2.9, 64).map((v, i) => (i > 20 && i < 30 ? 0.08 : v)) },
+  { name: "PC sound", note: "the app or game", lv: bars(5.1, 64, 0.6) },
+];
+---
+
+<section class="skyrec" id="record" aria-labelledby="skyrec-title">
+  <div class="skyrec-inner">
+    <div class="skyrec-copy">
+      <p class="sky-eyebrow">Screen recording</p>
+      <h2 class="sky-h2" id="skyrec-title">Record the screen. <em>Keep it clear.</em></h2>
+      <p class="sky-lead">
+        Press <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>R</kbd>, drag an area, click a window or press <kbd>Enter</kbd>
+        for the whole screen. Nothing sits on top of your work while it records: a dot on the tray icon shows
+        it's running, and <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>P</kbd> pauses.
+      </p>
+      <ul class="skyrec-facts">
+        <li><b>Light on your computer.</b> Your graphics chip's video encoder does the work (NVIDIA, AMD or Intel).</li>
+        <li><b>Three audio tracks.</b> A mix, plus your mic and the PC sound apart, for editing.</li>
+        <li><b>Safe if something crashes.</b> A cut-off recording is recovered the next time it starts.</li>
+        <li><b>An MP4, ready to paste.</b> Saved to Videos and copied as a file, for a chat or an upload.</li>
+      </ul>
+      <dl class="skyrec-os">
+        <div class="ok"><dt>Windows</dt><dd>since 1.3.0</dd></div>
+        <div class="test"><dt>Linux</dt><dd>test build, 1.5.0</dd></div>
+        <div class="no"><dt>Mac</dt><dd>not yet</dd></div>
+      </dl>
+      <p class="skyrec-note">On Linux it records on X11 and Wayland. On Wayland, start and pause it from the tray for now: the keys aren't there yet.</p>
+    </div>
+
+    <figure class="skyrec-fig" aria-hidden="true" data-skyrec>
+      <div class="rc-screen">
+        <div class="rc-app">
+          <div class="rc-app-bar"><i></i><i></i><i></i><span>tutorial.html</span></div>
+          <div class="rc-app-body">
+            <span class="rc-l rc-l--h"></span><span class="rc-l" style="width:72%"></span><span class="rc-l" style="width:58%"></span>
+            <span class="rc-code"><span></span><span style="width:64%"></span><span style="width:48%"></span><span style="width:70%"></span></span>
+            <span class="rc-ptr"></span>
+          </div>
+        </div>
+        <span class="rc-corner tl"></span><span class="rc-corner tr"></span><span class="rc-corner bl"></span><span class="rc-corner br"></span>
+        <div class="rc-card">
+          <img src="/skyshot/sky-icon-64.webp" alt="" width="22" height="22" loading="lazy" />
+          <div class="rc-card-t"><b>Recording</b><span class="rc-time" data-skyrec-time>0:12</span></div>
+          <span class="rc-btn">Pause</span><span class="rc-btn rc-btn--stop">Stop</span>
+        </div>
+        <div class="rc-task">
+          <span class="rc-tray"><img src="/skyshot/sky-icon-64.webp" alt="" width="18" height="18" loading="lazy" /><i class="rc-dot"></i></span>
+          <span class="rc-clock">10:42</span>
+        </div>
+      </div>
+      <div class="rc-tracks">
+        {tracks.map((t) => (
+          <div class="rc-track">
+            <span class="rc-track-n"><b>{t.name}</b><small>{t.note}</small></span>
+            <span class="rc-wave">{t.lv.map((v, i) => <i style={`--v:${v.toFixed(2)};--i:${i}`}></i>)}</span>
+          </div>
+        ))}
+      </div>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .skyrec-inner {
+    max-width: var(--sky-max);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: center;
+  }
+  .skyrec-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem 1.4rem; margin: 1.4rem 0 0; padding: 0; list-style: none; }
+  .skyrec-facts li { position: relative; padding-left: 1.1rem; color: var(--color-muted); font-size: 0.88rem; line-height: 1.5; text-wrap: pretty; }
+  .skyrec-facts b { display: block; }
+  .skyrec-facts li::before { content: ""; position: absolute; left: 0; top: 0.55em; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: #ff5d5d; }
+  .skyrec-facts b { color: var(--color-text); font-weight: 600; }
+
+  .skyrec-os { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.4rem 0 0; }
+  .skyrec-os > div { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.35rem 0.8rem; border-radius: 999px; border: 1px solid var(--sky-line); background: rgba(196, 226, 235, 0.04); font-size: 0.86rem; }
+  .skyrec-note { margin: 0.7rem 0 0; color: var(--color-muted); font-size: 0.84rem; line-height: 1.5; }
+  .skyrec-os dt { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; }
+  .skyrec-os dt::before { content: ""; width: 0.55rem; height: 0.55rem; border-radius: 50%; flex: none; }
+  .skyrec-os .ok dt::before { background: #4ade80; }
+  .skyrec-os .test dt::before { background: var(--sky-amber); }
+  .skyrec-os .no dt::before { background: transparent; box-shadow: inset 0 0 0 1.5px var(--color-muted); }
+  .skyrec-os dd { margin: 0; color: var(--color-muted); line-height: 1.5; }
+
+  /* ---- the visual ---- */
+  .skyrec-fig { margin: 0; min-width: 0; display: grid; gap: 1rem; }
+  .rc-screen {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    border-radius: 16px;
+    overflow: hidden;
+    background: radial-gradient(90% 70% at 70% 120%, rgba(255, 181, 60, 0.5), transparent 60%), linear-gradient(180deg, #0d2b39, #245866 60%, #7d7356);
+    box-shadow: 0 0 0 1px rgba(196, 226, 235, 0.14), 0 40px 80px -40px rgba(0, 0, 0, 0.8);
+  }
+  .rc-app { position: absolute; left: 8%; top: 9%; width: 62%; height: 64%; border-radius: 10px; background: #fbfcfc; overflow: hidden; box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.6); }
+  .rc-app-bar { display: flex; align-items: center; gap: 5px; padding: 7px 10px; background: #eef3f4; color: #6b7a81; font: 10px var(--font-sans); }
+  .rc-app-bar i { width: 7px; height: 7px; border-radius: 50%; background: #d3dade; }
+  .rc-app-bar span { margin-left: 8px; }
+  .rc-app-body { position: relative; display: grid; gap: 7px; padding: 14px; }
+  .rc-l { display: block; height: 7px; border-radius: 4px; background: #d9e1e4; }
+  .rc-l--h { width: 40%; height: 11px; background: #8fc9d4; }
+  .rc-code { display: grid; gap: 6px; margin-top: 6px; padding: 10px; border-radius: 6px; background: #12232c; }
+  .rc-code span { display: block; height: 5px; border-radius: 3px; background: #4b8794; }
+  .rc-code span:first-child { width: 36%; background: #ffb53c; }
+  .rc-ptr { position: absolute; right: 22%; bottom: 18%; width: 14px; height: 14px; background: #fff; clip-path: polygon(0 0, 100% 55%, 45% 60%, 30% 100%); filter: drop-shadow(0 1px 1px #000); }
+  /* the area being recorded: red corners just outside it, never in the video */
+  .rc-corner { position: absolute; width: 16px; height: 16px; border: 0 solid #ff4d4d; }
+  .rc-corner.tl { left: calc(8% - 6px); top: calc(9% - 6px); border-top-width: 2.5px; border-left-width: 2.5px; }
+  .rc-corner.tr { left: calc(70% - 10px); top: calc(9% - 6px); border-top-width: 2.5px; border-right-width: 2.5px; }
+  .rc-corner.bl { left: calc(8% - 6px); top: calc(73% - 10px); border-bottom-width: 2.5px; border-left-width: 2.5px; }
+  .rc-corner.br { left: calc(70% - 10px); top: calc(73% - 10px); border-bottom-width: 2.5px; border-right-width: 2.5px; }
+  /* the Pause/Stop card: shows for a moment, then only when you click the tray icon */
+  .rc-card {
+    position: absolute;
+    right: 3%;
+    bottom: 15%;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.55rem 0.6rem 0.55rem 0.7rem;
+    border-radius: 12px;
+    background: rgba(26, 32, 36, 0.96);
+    color: #e6f4f7;
+    font-size: 0.75rem;
+    box-shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  }
+  .rc-card img { border-radius: 5px; }
+  .rc-card-t { display: grid; line-height: 1.2; margin-right: 0.3rem; }
+  .rc-card-t b { font-weight: 600; }
+  .rc-time { font-family: var(--font-mono); color: #ff8a8a; font-size: 0.72rem; }
+  .rc-btn { padding: 0.3rem 0.55rem; border-radius: 999px; background: rgba(255, 255, 255, 0.1); font-weight: 500; }
+  .rc-btn--stop { background: #ff4d4d; color: #2a0505; }
+  .rc-task { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: flex-end; align-items: center; gap: 0.9rem; height: 9%; padding: 0 3%; background: rgba(6, 14, 20, 0.82); color: #cfe0e5; font: 0.68rem var(--font-mono); }
+  .rc-tray { position: relative; display: grid; }
+  .rc-tray img { border-radius: 4px; }
+  .rc-dot { position: absolute; right: -3px; bottom: -3px; width: 8px; height: 8px; border-radius: 50%; background: #ff3b3b; box-shadow: 0 0 0 2px rgba(6, 14, 20, 0.9); }
+
+  .rc-tracks { display: grid; gap: 0.5rem; padding: 0.9rem 1rem; border-radius: 16px; border: 1px solid var(--sky-line); background: var(--sky-card); }
+  .rc-track { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 0.8rem; align-items: center; }
+  .rc-track-n { display: grid; line-height: 1.2; }
+  .rc-track-n b { font-size: 0.85rem; font-weight: 600; }
+  .rc-track-n small { color: var(--color-muted); font-size: 0.72rem; }
+  .rc-wave { display: flex; align-items: center; gap: 2px; height: 30px; min-width: 0; overflow: hidden; }
+  .rc-wave i { flex: 1 1 0; min-width: 1px; height: calc(var(--v) * 100%); border-radius: 2px; background: linear-gradient(180deg, var(--sky-teal), #4b97a6); }
+  .rc-track:nth-child(2) .rc-wave i { background: linear-gradient(180deg, var(--sky-peach), var(--sky-amber)); }
+  .rc-track:nth-child(3) .rc-wave i { background: linear-gradient(180deg, #c9b6ff, #8c7ae6); }
+
+  /* once, when it comes into view: the corners close in, the card slides up and
+     leaves, the waveforms fill from the left */
+  :global(.js) [data-skyrec]:not(.is-done) .rc-wave i { transform: scaleY(0.05); }
+  [data-skyrec].is-playing .rc-wave i { animation: rc-bar 0.5s ease both; animation-delay: calc(var(--i) * 22ms); }
+  [data-skyrec].is-playing .rc-corner { animation: rc-corner 0.6s cubic-bezier(.2, .8, .2, 1) both; }
+  [data-skyrec].is-playing .rc-card { animation: rc-card 0.5s cubic-bezier(.2, .8, .2, 1) 0.5s both; }
+  [data-skyrec].is-playing .rc-dot { animation: rc-dot 1s ease-in-out 0.3s 3; }
+  @keyframes rc-bar { from { transform: scaleY(0.05); } }
+  @keyframes rc-corner { from { opacity: 0; transform: scale(1.6); } }
+  @keyframes rc-card { from { opacity: 0; transform: translateY(12px); } }
+  @keyframes rc-dot { 50% { opacity: 0.35; } }
+
+  @media (max-width: 960px) {
+    .skyrec-inner { grid-template-columns: minmax(0, 1fr); }
+    .skyrec-copy { max-width: 40rem; }
+  }
+  @media (max-width: 560px) {
+    .skyrec-facts { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 480px) {
+    .rc-card { right: 2%; bottom: 12%; padding: 0.4rem; gap: 0.35rem; font-size: 0.65rem; }
+    .rc-card img { display: none; }
+    .rc-track { grid-template-columns: 5.2rem minmax(0, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-skyrec] * { animation: none !important; }
+  }
+</style>
+
+<script>
+  const fig = document.querySelector<HTMLElement>("[data-skyrec]")!;
+  const time = fig.querySelector<HTMLElement>("[data-skyrec-time]")!;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (still) fig.classList.add("is-done");
+  else {
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      fig.classList.add("is-playing");
+      // the timer counts for a few seconds, then holds
+      let s = 12;
+      const t = window.setInterval(() => {
+        s++;
+        time.textContent = `0:${String(s).padStart(2, "0")}`;
+        if (s >= 17) window.clearInterval(t);
+      }, 1000);
+      window.setTimeout(() => { fig.classList.add("is-done"); fig.classList.remove("is-playing"); }, 3200);
+    }, { threshold: 0.4 });
+    io.observe(fig);
+  }
+</script>

@@ -1,0 +1,306 @@
+---
+// The closing block, under a second sunrise: the download button and its
+// caveat, the two install commands (Homebrew, the install script) with copy
+// buttons, install notes per system (the visitor's own open, SHA-256 when
+// GitHub gives one), recent updates from the release tags, and one line
+// about the source.
+import SkyDownload from "./SkyDownload.astro";
+import { ALL_RELEASES_URL, CMD_BREW, CMD_CURL, INSTALL_SH, ISSUES_URL, LICENSE_URL, SOURCE_URL } from "../../scripts/sky-release";
+
+const chevron = "M6 9l6 6 6-6";
+// one line per version, from the git tag messages (v1.1.0 to v1.5.0)
+const ups = [
+  { v: "1.5.0", date: "2026-12-08", when: "Dec 8, 2026", text: "<strong>Screen recording on Linux</strong>, a first test build: X11 and Wayland, hardware encoding, three audio tracks, pause." },
+  { v: "1.4.0", date: "2026-12-07", when: "Dec 7, 2026", text: "Recording leaves your screen clear: a dot on the tray icon, and Ctrl+Alt+P to pause." },
+  { v: "1.3.0", date: "2026-12-06", when: "Dec 6, 2026", text: "<strong>Screen recording on Windows</strong>, and a Gallery for your shots and videos." },
+  { v: "1.2.x", date: "2026-12-04", when: "Dec 4 to 6", text: "Double-tap one key to capture, scrolling capture that keeps going, a quiet start at sign-in, Wayland and security fixes." },
+  { v: "1.1.x", date: "2026-11-30", when: "Nov 30 to Dec 2", text: "A colour picker (I), Mac shortcuts that work (Option+S and Option+T), PrtSc alone on Windows, and shortcuts on Linux Wayland." },
+];
+---
+
+<section class="skyx" id="download" aria-labelledby="skyx-title">
+  <div class="skyx-sky" aria-hidden="true"></div>
+  <div class="skyx-inner">
+    <p class="sky-eyebrow skyx-eyebrow">Download</p>
+    <h2 class="skyx-title" id="skyx-title">
+      <span class="skyx-line">Sky Shot is</span>{" "}
+      <span class="skyx-line skyx-line--em">one key away.</span>
+    </h2>
+    <p class="skyx-lead">
+      Free to download, free to keep. <span class="skyx-nowrap">No sign-up.</span>{" "}<span class="skyx-count" data-sky-downloads hidden></span>
+    </p>
+    <div class="skyx-cta"><SkyDownload size="xl" /></div>
+
+    <div class="skyx-panel">
+      <section class="skyx-block" id="install" aria-labelledby="skyx-install-t">
+        <h3 class="skyx-h" id="skyx-install-t">Before you install</h3>
+        <div class="skyx-os">
+          <details class="skyx-os-row skyx-os--windows" id="install-windows">
+            <summary>
+              <span class="skyx-os-name">Windows</span>
+              <span class="skyx-os-hint">Windows 10 and 11, 64-bit</span>
+              <svg class="skyx-chev" viewBox="0 0 24 24" aria-hidden="true"><path d={chevron} /></svg>
+            </summary>
+            <ul>
+              <li><strong>Not code-signed yet, so Windows may warn you.</strong> Choose More info, then Run anyway. Free signing for open-source projects needs a better-known project first, so for now it's unsigned.</li>
+              <li>A few antivirus apps are wary of unsigned screen-capture tools. If yours holds it back, <a href={ISSUES_URL} target="_blank" rel="noopener noreferrer">tell me on GitHub</a>.</li>
+              <li>After that, it updates itself from Settings, and checks each update's signature before installing it.</li>
+              <li class="skyx-sum" data-sky-sum="windows" hidden></li>
+            </ul>
+          </details>
+          <details class="skyx-os-row skyx-os--mac" id="install-mac">
+            <summary>
+              <span class="skyx-os-name">Mac</span>
+              <span class="skyx-os-hint">Early · Apple Silicon and Intel, macOS 10.15+</span>
+              <svg class="skyx-chev" viewBox="0 0 24 24" aria-hidden="true"><path d={chevron} /></svg>
+            </summary>
+            <ul>
+              <li><strong>Early: not much tested on a real Mac yet.</strong> If something looks off, <a href={ISSUES_URL} target="_blank" rel="noopener noreferrer">tell me on GitHub</a>.</li>
+              <li><strong>Not notarized by Apple yet.</strong> If you open the .dmg, macOS blocks it once: open System Settings › Privacy &amp; Security and choose Open Anyway. Installing from a terminal skips this:</li>
+              <li class="skyx-cmd" data-sky-copy-scope>
+                <span class="skyx-cmd-k">Homebrew</span>
+                <code>{CMD_BREW}</code>
+                <button type="button" class="skyx-copy" data-sky-copy={CMD_BREW} aria-label="Copy the Homebrew command"><span data-sky-copy-label>Copy</span></button>
+                <span class="sr-only" role="status" data-sky-copy-status></span>
+              </li>
+              <li class="skyx-cmd" data-sky-copy-scope>
+                <span class="skyx-cmd-k">Or the install script</span>
+                <code>{CMD_CURL}</code>
+                <button type="button" class="skyx-copy" data-sky-copy={CMD_CURL} aria-label="Copy the install script command for Mac"><span data-sky-copy-label>Copy</span></button>
+                <span class="sr-only" role="status" data-sky-copy-status></span>
+              </li>
+
+              <li>Your first capture asks for <strong>Screen Recording</strong> permission, and scrolling capture for Accessibility. Because the app isn't signed, macOS asks again after each update.</li>
+              <li class="skyx-sum" data-sky-sum="mac" hidden></li>
+            </ul>
+          </details>
+          <details class="skyx-os-row skyx-os--linux" id="install-linux">
+            <summary>
+              <span class="skyx-os-name">Linux</span>
+              <span class="skyx-os-hint">Early · x86_64, Ubuntu 22.04 or Debian 12 and newer</span>
+              <svg class="skyx-chev" viewBox="0 0 24 24" aria-hidden="true"><path d={chevron} /></svg>
+            </summary>
+            <ul>
+              <li><strong>Early: not much tested on real Linux desktops yet.</strong> If something looks off, <a href={ISSUES_URL} target="_blank" rel="noopener noreferrer">tell me on GitHub</a>.</li>
+              <li>The command is <code>skyshot</code>. On Wayland, your desktop asks once to confirm the shortcuts; where it can't, bind a key to <code>skyshot --capture</code>.</li>
+              <li>GNOME asks once for screenshot permission, and its tray icon needs the AppIndicator extension. Scrolling capture needs X11, and window snap isn't on Linux yet.</li>
+              <li>One command picks the .deb on Debian, Ubuntu, Mint and Pop!_OS, the .rpm on Fedora and openSUSE, and the AppImage everywhere else (<a href={INSTALL_SH} target="_blank" rel="noopener noreferrer">read the script</a>):</li>
+              <li class="skyx-cmd" data-sky-copy-scope>
+                <span class="skyx-cmd-k">Install script</span>
+                <code>{CMD_CURL}</code>
+                <button type="button" class="skyx-copy" data-sky-copy={CMD_CURL} aria-label="Copy the install script command for Linux"><span data-sky-copy-label>Copy</span></button>
+                <span class="sr-only" role="status" data-sky-copy-status></span>
+              </li>
+              <li>Or pick a file: <a href={ALL_RELEASES_URL} data-sky-file="linux">AppImage <span data-sky-file-size></span></a> (updates itself), <a href={ALL_RELEASES_URL} data-sky-file="deb">.deb <span data-sky-file-size></span></a>, <a href={ALL_RELEASES_URL} data-sky-file="rpm">.rpm <span data-sky-file-size></span></a>. For the .deb or .rpm, run the install script again to update.</li>
+              <li class="skyx-sum" data-sky-sum="linux" hidden></li>
+            </ul>
+          </details>
+        </div>
+      </section>
+
+      <section class="skyx-block" id="whats-new" aria-labelledby="skyx-new-t">
+        <h3 class="skyx-h" id="skyx-new-t">Recent updates</h3>
+        <ol class="skyx-ups" data-sky-notes>
+          {ups.map((u) => (
+            <li data-sky-notes-v={u.v}>
+              <span class="skyx-up-v">v{u.v} <time datetime={u.date}>{u.when}</time></span>
+              <p class="skyx-up-text" set:html={u.text} />
+            </li>
+          ))}
+        </ol>
+        <a class="skyx-link" href={ALL_RELEASES_URL} target="_blank" rel="noopener noreferrer">All releases on GitHub <span aria-hidden="true">→</span></a>
+      </section>
+    </div>
+
+    <p class="skyx-open">
+      Built in the open: <a href={LICENSE_URL} target="_blank" rel="noopener noreferrer">MIT license</a>, every line{" "}
+      <a href={SOURCE_URL} target="_blank" rel="noopener noreferrer">on GitHub</a>.{" "}<span class="skyx-open-rel"><span data-sky-version>v1.5.0</span> released <time data-sky-date datetime="2026-12-08">Dec 8, 2026</time>.</span>
+    </p>
+  </div>
+</section>
+
+<style>
+  .skyx { position: relative; overflow: hidden; isolation: isolate; text-align: center; }
+  /* a second sunrise behind the closing block */
+  .skyx-sky {
+    position: absolute;
+    inset: 0 0 auto;
+    height: clamp(30rem, 50vw, 40rem);
+    z-index: -1;
+    background:
+      radial-gradient(60% 55% at 50% 0%, rgba(255, 181, 60, 0.3), rgba(243, 139, 107, 0.1) 45%, transparent 70%),
+      radial-gradient(90% 60% at 50% 0%, rgba(130, 211, 227, 0.12), transparent 70%);
+    pointer-events: none;
+  }
+  .skyx-inner { max-width: var(--sky-max); margin: 0 auto; }
+  .skyx-eyebrow { justify-content: center; }
+  .skyx-title {
+    margin: 1rem 0 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(2.8rem, 6.2vw, 5.4rem);
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  .skyx-line { display: block; }
+  .skyx-line--em {
+    font-style: italic;
+    background: linear-gradient(100deg, #9ee3ef 0%, #ffe0a6 45%, var(--sky-amber) 75%, #f6935a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    padding: 0 0.1em 0.08em;
+  }
+  .skyx-lead { margin: 1.1rem 0 1.9rem; color: var(--color-muted); font-size: 1.1rem; text-wrap: balance; }
+  .skyx-nowrap { white-space: nowrap; }
+  .skyx-count { white-space: nowrap; color: var(--color-text); }
+  .skyx-count[hidden] { display: none; }
+
+  /* ---- terminal installs, inside the Mac and Linux notes ---- */
+  .skyx-os-row li.skyx-cmd {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.15rem 0.9rem;
+    margin-top: -0.1rem;
+    padding: 0.4rem 0.4rem 0.4rem 0.9rem;
+    border-radius: 14px;
+    border: 1px solid var(--sky-line);
+    background: rgba(4, 11, 18, 0.65);
+  }
+  .skyx-cmd-k { grid-column: 1 / -1; color: var(--color-muted); font-size: 0.78rem; }
+  .skyx-cmd code { font: 0.8rem/1.45 var(--font-mono); color: #e6f4f7; overflow-wrap: anywhere; user-select: all; }
+  .skyx-copy {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 4.6rem;
+    min-height: 40px;
+    padding: 0 0.9rem;
+    border-radius: 10px;
+    border: 1px solid rgba(130, 211, 227, 0.35);
+    background: rgba(130, 211, 227, 0.08);
+    color: var(--color-text);
+    font: 500 0.82rem var(--font-sans);
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+  }
+  .skyx-copy:hover { border-color: var(--sky-teal); background: rgba(130, 211, 227, 0.16); }
+  .skyx-copy:focus-visible { outline: 2px solid var(--sky-amber); outline-offset: 2px; }
+  .skyx-copy:global(.is-copied) { border-color: #4ade80; color: #4ade80; }
+  @media (pointer: coarse) { .skyx-copy { min-height: 44px; } }
+  .skyx-os-row li.skyx-cmd::before { display: none; }
+  .skyx-os-row a, .skyx-open a {
+    color: var(--color-text);
+    text-decoration: underline;
+    text-decoration-color: rgba(230, 244, 247, 0.3);
+    text-underline-offset: 3px;
+    transition: color 0.2s ease, text-decoration-color 0.2s ease;
+  }
+  .skyx-os-row a:hover, .skyx-open a:hover { color: var(--sky-amber); text-decoration-color: currentColor; }
+
+  /* ---- install notes beside recent updates ---- */
+  .skyx-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    margin-top: clamp(2rem, 4vw, 2.75rem);
+    border-radius: 22px;
+    border: 1px solid var(--sky-line);
+    background: var(--sky-card);
+    text-align: left;
+  }
+  .skyx-block { padding: clamp(1.4rem, 3vw, 2rem); min-width: 0; scroll-margin-top: 6rem; }
+  .skyx-block + .skyx-block { border-left: 1px solid var(--sky-line); }
+  .skyx-h { margin: 0 0 0.75rem; font-family: "Inter Tight", var(--font-sans); font-size: 1.15rem; font-weight: 700; letter-spacing: -0.015em; }
+  .skyx-os { display: flex; flex-direction: column; }
+  .skyx-os-row { border-top: 1px solid var(--sky-line); scroll-margin-top: 6rem; }
+  .skyx-os-row:last-child { border-bottom: 1px solid var(--sky-line); }
+  :global(html[data-sky-os="windows"]) .skyx-os--windows,
+  :global(html[data-sky-os="mac"]) .skyx-os--mac,
+  :global(html[data-sky-os="linux"]) .skyx-os--linux { order: -1; }
+  .skyx-os-row summary { display: flex; align-items: center; gap: 0.4rem 1rem; min-height: 48px; padding: 0.35rem 0.2rem; cursor: pointer; list-style: none; border-radius: 8px; }
+  .skyx-os-row summary::-webkit-details-marker { display: none; }
+  .skyx-os-row summary:focus-visible { outline: 2px solid var(--sky-amber); outline-offset: 2px; }
+  .skyx-os-name { flex: none; width: 5.5rem; font-weight: 600; font-size: 0.95rem; }
+  .skyx-os-hint { flex: 1; min-width: 0; color: var(--color-muted); font-size: 0.88rem; }
+  .skyx-chev { flex: none; width: 1.1rem; height: 1.1rem; fill: none; stroke: var(--color-muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.25s ease; }
+  .skyx-os-row summary:hover .skyx-os-name, .skyx-os-row[open] .skyx-os-name { color: var(--sky-amber); }
+  .skyx-os-row[open] .skyx-chev { transform: rotate(180deg); }
+  .skyx-os-row ul { display: grid; gap: 0.5rem; margin: 0; padding: 0.1rem 0 1.1rem calc(5.5rem + 1.2rem); list-style: none; }
+  .skyx-os-row li { position: relative; color: var(--color-muted); font-size: 0.92rem; line-height: 1.55; text-wrap: pretty; }
+  .skyx-os-row li::before { content: ""; position: absolute; left: -0.9rem; top: 0.68em; width: 4px; height: 4px; border-radius: 50%; background: rgba(230, 244, 247, 0.35); }
+  .skyx-os-row strong { color: var(--color-text); font-weight: 600; }
+  .skyx-os-row code { font-family: var(--font-mono); font-size: 0.85em; padding: 0.05rem 0.3rem; border-radius: 4px; background: rgba(230, 244, 247, 0.08); color: var(--color-text); }
+  .skyx-os-row [data-sky-file-size]:not(:empty)::before { content: "("; }
+  .skyx-os-row [data-sky-file-size]:not(:empty)::after { content: ")"; }
+  .skyx-os-row li.skyx-sum { display: grid; gap: 0.25rem; }
+  .skyx-os-row li.skyx-sum[hidden] { display: none; }
+  .skyx-os-row li.skyx-sum::before { display: none; }
+  .skyx-sum :global(.skyx-sum-h) { color: var(--color-text); font-weight: 600; font-size: 0.85rem; }
+  .skyx-sum :global(.skyx-sum-row) { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 0.6rem; }
+  .skyx-sum :global(.skyx-sum-k) { min-width: 5.5rem; font-size: 0.85rem; }
+  .skyx-sum :global(code) { font-size: 0.78rem; overflow-wrap: anywhere; }
+  .skyx-sum :global(.skyx-copy--sm) { min-height: 32px; min-width: 0; padding: 0 0.7rem; border-radius: 999px; font-size: 0.78rem; border: 1px solid rgba(230, 244, 247, 0.16); background: none; color: var(--color-text); cursor: pointer; }
+  .skyx-sum :global(.skyx-copy--sm:hover) { border-color: var(--sky-amber); color: var(--sky-amber); }
+  .skyx-sum :global(.skyx-copy--sm:focus-visible) { outline: 2px solid var(--sky-amber); outline-offset: 2px; }
+  @media (pointer: coarse) { .skyx-sum :global(.skyx-copy--sm) { min-height: 44px; } }
+
+  .skyx-ups { display: grid; gap: 0.7rem; margin: 0; padding: 0; list-style: none; }
+  .skyx-ups > :global(li) { display: grid; gap: 0.2rem; }
+  .skyx-ups :global(.skyx-up-v) { font-family: var(--font-mono); font-size: 0.8rem; color: var(--sky-amber); }
+  .skyx-ups :global(.skyx-up-v time) { margin-left: 0.4rem; color: var(--color-muted); }
+  .skyx-ups :global(.skyx-up-text) { margin: 0; color: var(--color-muted); font-size: 0.88rem; line-height: 1.5; text-wrap: pretty; }
+  .skyx-ups :global(strong) { color: var(--color-text); font-weight: 600; }
+  .skyx-ups :global(kbd) { font-size: 0.72em; }
+  .skyx-link { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px; margin-top: 0.6rem; color: var(--color-text); font-size: 0.9rem; text-decoration: none; transition: color 0.2s ease; }
+  .skyx-link:hover { color: var(--sky-amber); }
+  .skyx-link:focus-visible { outline: 2px solid var(--sky-amber); outline-offset: 2px; border-radius: 3px; }
+
+  .skyx-open { margin: 1.5rem 0 0; color: var(--color-muted); font-size: 0.88rem; line-height: 1.6; text-wrap: balance; }
+  .skyx-open a { display: inline-block; }
+  .skyx-open-rel { white-space: nowrap; }
+  @media (pointer: coarse) { .skyx-open a { padding-block: 0.7rem; margin-block: -0.7rem; } }
+
+  @media (max-width: 860px) {
+    .skyx-panel { grid-template-columns: minmax(0, 1fr); }
+    .skyx-block + .skyx-block { border-left: 0; border-top: 1px solid var(--sky-line); }
+  }
+  @media (max-width: 480px) {
+    .skyx-os-name { width: auto; }
+    .skyx-os-row summary { flex-wrap: wrap; }
+    .skyx-os-hint { order: 3; flex-basis: 100%; margin-top: -0.35rem; font-size: 0.84rem; }
+    .skyx-chev { margin-left: auto; }
+    .skyx-os-row ul { padding-left: 0.9rem; }
+  }
+</style>
+
+<script>
+  import { gsap } from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  gsap.registerPlugin(ScrollTrigger);
+
+  const root = document.querySelector<HTMLElement>(".skyx")!;
+  gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
+    const t = gsap.from(root.querySelectorAll(".skyx-line"), {
+      yPercent: 40, opacity: 0, duration: 1.1, ease: "expo.out", stagger: 0.12,
+      scrollTrigger: { trigger: root, start: "top 75%", once: true },
+    });
+    return () => t.revert();
+  });
+
+  // the visitor's own install notes start open; "Install notes" links open theirs on the way
+  const rows = [...root.querySelectorAll<HTMLDetailsElement>(".skyx-os-row")];
+  const os = document.documentElement.dataset.skyOs;
+  rows.find((d) => d.classList.contains(`skyx-os--${os}`))?.setAttribute("open", "");
+  const openFor = (hash: string) => {
+    const d = rows.find((r) => `#${r.id}` === hash);
+    if (d) d.open = true;
+  };
+  document.addEventListener("click", (e) => {
+    const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href^="#install-"]');
+    if (a) openFor(a.getAttribute("href")!);
+  });
+  addEventListener("hashchange", () => openFor(location.hash));
+  if (location.hash) openFor(location.hash);
+</script>

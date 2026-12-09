@@ -1,0 +1,249 @@
+---
+import Base from "../layouts/Base.astro";
+import Navbar from "../components/Navbar.astro";
+import Footer from "../components/Footer.astro";
+import SkyHero from "../components/sky/SkyHero.astro";
+import SkyRedact from "../components/sky/SkyRedact.astro";
+import SkyAnnotate from "../components/sky/SkyAnnotate.astro";
+import SkyToolkit from "../components/sky/SkyToolkit.astro";
+import SkyRecord from "../components/sky/SkyRecord.astro";
+import SkyGallery from "../components/sky/SkyGallery.astro";
+import SkyPrivate from "../components/sky/SkyPrivate.astro";
+import SkyKeys from "../components/sky/SkyKeys.astro";
+import SkyFinal from "../components/sky/SkyFinal.astro";
+import { ISSUES_URL, PRIVACY_URL, RELEASES_URL, SOURCE_URL, PAGE_URL } from "../scripts/sky-release";
+
+const ld = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "Sky Shot",
+  description:
+    "Free, open-source screenshot app for Windows, macOS and Linux: capture an area, blur or black out private details with Smart Redact, copy the text with offline OCR, annotate, pin, scroll-capture and search your history. Screen recording on Windows.",
+  applicationCategory: "MultimediaApplication",
+  applicationSubCategory: "Screenshot tool",
+  operatingSystem: "Windows 10, Windows 11, macOS 10.15 or later, Linux (x86_64)",
+  softwareVersion: "1.5.0",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  license: "https://opensource.org/licenses/MIT",
+  url: PAGE_URL,
+  image: "https://zaidhossain.com/og-skyshot.png",
+  screenshot: "https://zaidhossain.com/skyshot/sky-overlay-dark.webp",
+  downloadUrl: "https://github.com/zahidhossin39/SkyShot/releases/latest",
+  codeRepository: SOURCE_URL,
+  author: { "@type": "Person", name: "Zaid Hossain", url: "https://zaidhossain.com" },
+  contributor: { "@type": "Person", name: "Masum Khan", url: "https://themasum.com" },
+};
+
+const nav = {
+  name: "Sky Shot",
+  links: [
+    { label: "Try it", href: "#try", extra: true },
+    { label: "Recording", href: "#record", extra: true },
+    { label: "Download", href: "#download" },
+  ],
+};
+const product = {
+  name: "Sky Shot",
+  icon: "/skyshot/sky-icon-64.webp",
+  note: "Free and open source under the MIT license. Made by me, Zaid Hossain, in my own time.",
+  links: [
+    ["Release notes", RELEASES_URL],
+    ["Report a bug", ISSUES_URL],
+    ["Privacy", PRIVACY_URL],
+    ["Source", SOURCE_URL],
+  ] as [string, string][],
+  releaseLink: "Release notes",
+  credit: { text: "Name, UI and UX direction and the logo by", name: "Masum Khan", href: "https://themasum.com" },
+};
+---
+<Base
+  title="Sky Shot | Free screenshot app with Smart Redact and offline OCR, for Windows, Mac and Linux"
+  description="Capture an area, black out emails, card numbers and API keys in one click, copy the text in any screenshot, mark it up and send it on. Free and open source, with screen recording on Windows."
+  ogImage="/og-skyshot.png"
+  ogImageAlt="Sky Shot: capture it, hide what's private, do more. A free screenshot app for Windows, Mac and Linux."
+>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(ld)} />
+  <a href="#main" class="skip-link">Skip to content</a>
+  <div class="sky-progress" aria-hidden="true"><i></i></div>
+  <Navbar variant="app" app={nav} />
+  <main id="main" tabindex="-1" class="sky">
+    <SkyHero />
+    <SkyRedact />
+    <SkyAnnotate />
+    <SkyToolkit />
+    <SkyRecord />
+    <SkyGallery />
+    <div class="sky-pair">
+      <SkyPrivate />
+      <SkyKeys />
+    </div>
+    <SkyFinal />
+  </main>
+  <Footer variant="app" product={product} />
+</Base>
+
+<style is:global>
+  /* page-wide tokens for the Sky Shot page: a dawn sky, teal to amber */
+  :root {
+    --color-bg: #08121b;
+    --color-surface: #0f1c27;
+    --color-border: #1c2c38;
+    --color-muted: #9db0bb;
+    --sky-bg: #08121b;
+    --sky-teal: #82d3e3;
+    --sky-teal-deep: #006876;
+    --sky-amber: #ffb53c;
+    --sky-peach: #ffd49a;
+    --sky-rose: #f38b6b;
+    --sky-mist: #a9bec7;
+    --sky-line: rgba(196, 226, 235, 0.1);
+    --sky-card: rgba(15, 28, 39, 0.72);
+    --sky-max: 76rem;
+    --sky-gutter: clamp(1.25rem, 4vw, 2.5rem);
+    --sky-space: clamp(3rem, 4.6vw, 4.25rem);
+    /* the shared navbar and footer pick these up */
+    --nav-accent: var(--sky-amber);
+    --nav-solid-bg: rgba(8, 18, 27, 0.88);
+    --ft-accent: var(--sky-amber);
+    --sv-max: var(--sky-max);
+    --sv-gutter: var(--sky-gutter);
+  }
+  .sky { overflow-x: clip; }
+  main.sky > section:not(.skyh) { padding: var(--sky-space) var(--sky-gutter); }
+  /* privacy and shortcuts share one row on wide screens */
+  .sky-pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+    gap: clamp(2rem, 4vw, 3.5rem);
+    max-width: calc(var(--sky-max) + 2 * var(--sky-gutter));
+    margin: 0 auto;
+    padding: var(--sky-space) var(--sky-gutter);
+    content-visibility: auto;
+    contain-intrinsic-size: auto 800px;
+  }
+  .sky-pair > section { min-width: 0; }
+  .sky-pair .sky-h2 { font-size: clamp(2.2rem, 3.6vw, 3.2rem); }
+  @media (max-width: 1080px) {
+    .sky-pair { grid-template-columns: minmax(0, 1fr); gap: var(--sky-space); }
+  }
+  .sky ::selection { background: var(--sky-teal); color: #04161c; }
+  .sky :focus-visible { outline-color: var(--sky-amber); }
+  .sky-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--sky-teal);
+  }
+  .sky-eyebrow::before { content: ""; width: 1.4rem; height: 1px; background: currentColor; }
+  .sky-h2 {
+    margin: 0.9rem 0 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(2.3rem, 5vw, 4rem);
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  .sky-h2 em { font-style: italic; color: var(--sky-amber); }
+  .sky-lead { margin: 1rem 0 0; max-width: 34rem; color: var(--color-muted); font-size: 1.05rem; line-height: 1.65; text-wrap: pretty; }
+  .sky kbd {
+    display: inline-block;
+    min-width: 1.6em;
+    padding: 0.05rem 0.42rem;
+    border: 1px solid rgba(196, 226, 235, 0.22);
+    border-bottom-width: 2px;
+    border-radius: 6px;
+    background: rgba(196, 226, 235, 0.05);
+    font-family: var(--font-mono);
+    font-size: 0.8em;
+    line-height: 1.5;
+    text-align: center;
+    color: var(--color-text);
+    white-space: nowrap;
+  }
+  /* a feature that isn't on every system: a quiet tag */
+  .sky-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.1rem 0.55rem;
+    border-radius: 999px;
+    border: 1px solid var(--sky-line);
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+</style>
+
+<style>
+  .skip-link {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 100;
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    background: var(--color-text);
+    color: var(--color-bg);
+    font-size: 0.875rem;
+    font-weight: 500;
+    transform: translateY(-200%);
+  }
+  .skip-link:focus { transform: none; }
+  main:focus { outline: none; }
+
+  .sky-progress { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 60; pointer-events: none; }
+  .sky-progress i { display: block; height: 100%; background: linear-gradient(90deg, var(--sky-teal), var(--sky-peach), var(--sky-amber)); transform-origin: left; transform: scaleX(var(--p, 0)); box-shadow: 0 0 12px rgba(255, 181, 60, 0.6); }
+</style>
+
+<script>
+  import { initRelease } from "../scripts/sky-release";
+  import { gsap } from "gsap";
+
+  initRelease();
+
+  document.querySelector(".skip-link")?.addEventListener("click", () => {
+    document.getElementById("main")?.focus({ preventScroll: true });
+  });
+
+  // reading progress along the top edge
+  const bar = document.querySelector<HTMLElement>(".sky-progress i")!;
+  let ticking = false;
+  const progress = () => {
+    ticking = false;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    bar.style.setProperty("--p", String(max > 0 ? Math.min(1, scrollY / max) : 0));
+  };
+  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(progress); } }, { passive: true });
+  progress();
+
+  // download buttons stay put; the light inside follows the pointer, and a
+  // click sends out one soft ring (the panel under the button is the real answer)
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll<HTMLElement>("[data-magnetic]").forEach((el) => {
+    el.addEventListener("pointermove", (e) => {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty("--mx", `${e.clientX - r.left}px`);
+      el.style.setProperty("--my", `${e.clientY - r.top}px`);
+    });
+    el.addEventListener("click", (e) => {
+      if (still) return;
+      const r = el.getBoundingClientRect();
+      const ring = document.createElement("span");
+      Object.assign(ring.style, {
+        position: "fixed", left: `${e.clientX || r.left + r.width / 2}px`, top: `${e.clientY || r.top + r.height / 2}px`,
+        width: "20px", height: "20px", margin: "-10px 0 0 -10px", borderRadius: "50%",
+        border: "1.5px solid #ffb53c", pointerEvents: "none", zIndex: "70", opacity: "0.7",
+      });
+      document.body.appendChild(ring);
+      gsap.to(ring, { scale: 4.5, opacity: 0, duration: 0.7, ease: "power2.out", onComplete: () => ring.remove() });
+    });
+  });
+</script>

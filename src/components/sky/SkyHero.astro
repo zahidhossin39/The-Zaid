@@ -1,0 +1,319 @@
+---
+// Hero: a dawn sky over a mountain line (the brand banner's mood), the
+// product lockup, the promise, and the download block. Four capture-frame
+// corners (the app's own selection, and the banner's frame) glide in from the
+// screen edges and settle around the content with a size label, like a drag in
+// the capture screen. JS off or reduced motion: the corners just sit there.
+import SkyDownload from "./SkyDownload.astro";
+
+// Mountain ridges, drawn once at build time from a seeded random walk so the
+// markup is stable between builds.
+let seed = 7;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const ridge = (base: number, amp: number, steps: number, rough: number) => {
+  let y = base, d = `M0 200 L0 ${base}`;
+  for (let i = 1; i <= steps; i++) {
+    const x = (i / steps) * 1600;
+    y += (rnd() - 0.5) * rough;
+    y += (base - y) * 0.18; // drift back toward the base line
+    const peak = Math.sin(i * 0.55 + base) * amp;
+    d += ` L${x.toFixed(1)} ${(y - peak).toFixed(1)}`;
+  }
+  return d + " L1600 200 Z";
+};
+const far = ridge(96, 18, 40, 22);
+const mid = ridge(126, 22, 34, 26);
+const near = ridge(160, 12, 28, 18);
+
+// a few stars in the upper sky, fixed positions
+seed = 42;
+const stars = Array.from({ length: 46 }, () => ({ x: rnd() * 100, y: rnd() * 52, r: 0.5 + rnd() * 1.1, o: 0.25 + rnd() * 0.55 }));
+---
+
+<section class="skyh" aria-labelledby="skyh-title">
+  <div class="skyh-sky" aria-hidden="true">
+    <svg class="skyh-stars" preserveAspectRatio="none" viewBox="0 0 100 100">
+      {stars.map((s) => <circle cx={s.x.toFixed(2)} cy={s.y.toFixed(2)} r={(s.r * 0.09).toFixed(3)} fill="#fff" opacity={s.o.toFixed(2)} />)}
+    </svg>
+    <div class="skyh-sun"></div>
+    <svg class="skyh-hills" viewBox="0 0 1600 200" preserveAspectRatio="none">
+      <path class="h-far" d={far} />
+      <path class="h-mid" d={mid} />
+      <path class="h-near" d={near} />
+    </svg>
+  </div>
+
+  <div class="skyh-inner">
+    <div class="skyh-frame" aria-hidden="true">
+      <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+      <span class="skyh-dims">1180 × 640</span>
+    </div>
+
+    <p class="skyh-brand" data-hero-in>
+      <img class="skyh-logo" src="/skyshot/sky-icon-192.webp" alt="" width="56" height="56" fetchpriority="high" />
+      <span class="skyh-name">Sky Shot</span>
+    </p>
+
+    <a class="skyh-chip" href="#record" data-hero-in>
+      <span class="skyh-chip-new">New in 1.5</span>
+      <span class="skyh-chip-long">Screen recording on Linux, as a test build</span>
+      <span class="skyh-chip-short">Linux recording (test)</span>
+      <span aria-hidden="true">→</span>
+    </a>
+
+    <h1 class="skyh-title" id="skyh-title">
+      <span class="skyh-line">Capture it. Hide what's private.</span>{" "}
+      <span class="skyh-line"><em>Do more.</em></span>
+    </h1>
+
+    <p class="skyh-lead" data-hero-in>
+      A free screenshot app for Windows, Mac and Linux. Drag an area, black out what's private, copy the text
+      in it, mark it up and send it on. On Windows it records your screen too.
+    </p>
+
+    <div class="skyh-cta" data-hero-in>
+      <SkyDownload size="xl" hero />
+    </div>
+  </div>
+</section>
+
+<style>
+  .skyh {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: min(100svh, 980px);
+    overflow: hidden;
+    isolation: isolate;
+    padding: clamp(5.5rem, 12svh, 8rem) var(--sky-gutter) clamp(7.5rem, 16svh, 10.5rem);
+    /* measured from the bottom, so the bright horizon stays under the hills, below the text */
+    background: linear-gradient(0deg, #e9a04a 0, #b88c5a 44px, #3f7a7c 96px, #1b4f5e 150px, #0f3646 220px, #0a2433 340px, #061521 62%, #040b12 100%);
+  }
+  /* the hills' near layer is the page colour, so the hero flows into the next section */
+  .skyh-sky { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  .skyh-stars { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .skyh-sun {
+    position: absolute;
+    left: 50%;
+    bottom: calc(min(140vw, 1400px) / -4.6);
+    width: min(140vw, 1400px);
+    margin-left: calc(min(140vw, 1400px) / -2);
+    aspect-ratio: 2.4;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(255, 214, 140, 0.95), rgba(255, 181, 60, 0.55) 30%, rgba(240, 138, 80, 0.2) 58%, transparent 80%);
+    filter: blur(8px);
+    transition: transform 1.2s cubic-bezier(.2, .8, .2, 1), opacity 1.2s ease;
+    transform-origin: 50% 100%;
+  }
+  /* pointing at Download: the sun comes up a little */
+  .skyh:has(.skydl-btn:hover) .skyh-sun,
+  .skyh:has(.skydl-btn:focus-visible) .skyh-sun { transform: translateY(-5%) scale(1.06); }
+  .skyh-hills { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: clamp(110px, 17vw, 240px); }
+  .h-far { fill: #23485a; opacity: 0.75; }
+  .h-mid { fill: #12293a; }
+  .h-near { fill: var(--sky-bg); }
+
+  .skyh-inner {
+    position: relative;
+    width: 100%;
+    max-width: var(--sky-max);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  /* ---- capture frame around the content ---- */
+  .skyh-frame {
+    position: absolute;
+    inset: -2.2rem -1rem -2rem;
+    pointer-events: none;
+  }
+  .skyh-frame .c {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    border: 0 solid rgba(230, 244, 247, 0.75);
+  }
+  .skyh-frame .tl { top: 0; left: 0; border-top-width: 2px; border-left-width: 2px; }
+  .skyh-frame .tr { top: 0; right: 0; border-top-width: 2px; border-right-width: 2px; }
+  .skyh-frame .bl { bottom: 0; left: 0; border-bottom-width: 2px; border-left-width: 2px; }
+  .skyh-frame .br { bottom: 0; right: 0; border-bottom-width: 2px; border-right-width: 2px; }
+  .skyh-dims {
+    position: absolute;
+    top: 0.5rem;
+    left: 2.1rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 6px;
+    background: rgba(4, 11, 18, 0.72);
+    color: #e6f4f7;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  @media (max-width: 640px) {
+    .skyh-frame { inset: -1.4rem -0.4rem -1.4rem; }
+    .skyh-frame .c { width: 18px; height: 18px; }
+    .skyh-dims { display: none; }
+  }
+
+  /* ---- lockup ---- */
+  .skyh-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0 0 clamp(0.9rem, 2.2svh, 1.3rem);
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 2.3vw, 2.2rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--color-text);
+  }
+  .skyh-logo {
+    width: 1.6em;
+    height: 1.6em;
+    border-radius: 0.38em;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 12px 30px -8px rgba(255, 181, 60, 0.45);
+  }
+
+  /* ---- what's new ---- */
+  .skyh-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 36px;
+    margin-bottom: clamp(1rem, 2.6svh, 1.6rem);
+    padding: 0.3rem 0.9rem 0.3rem 0.4rem;
+    border-radius: 999px;
+    border: 1px solid rgba(130, 211, 227, 0.32);
+    background: rgba(130, 211, 227, 0.08);
+    color: var(--color-text);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+    transition: border-color 0.3s ease, background 0.3s ease;
+  }
+  @media (pointer: coarse) { .skyh-chip { min-height: 44px; } }
+  .skyh-chip:hover { border-color: var(--sky-teal); background: rgba(130, 211, 227, 0.16); }
+  .skyh-chip:focus-visible { outline: 2px solid var(--sky-teal); outline-offset: 3px; }
+  .skyh-chip-new {
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    background: var(--sky-teal);
+    color: #04161c;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 0.66rem;
+    white-space: nowrap;
+  }
+
+  /* ---- the promise ---- */
+  .skyh-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(2.7rem, min(6.6vw, 10.4svh), 6.4rem);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--color-text);
+    text-wrap: balance;
+  }
+  .skyh-line { display: block; }
+  .skyh-title em {
+    display: inline-block;
+    font-style: italic;
+    padding: 0 0.12em 0.1em;
+    margin: 0 -0.12em -0.1em;
+    background: linear-gradient(100deg, #9ee3ef 0%, #ffe0a6 48%, var(--sky-amber) 75%, #f6935a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .skyh-lead {
+    max-width: 40rem;
+    margin: clamp(0.9rem, 2.2svh, 1.4rem) 0 clamp(1.4rem, 3.4svh, 2.2rem);
+    font-size: clamp(1rem, 1.5vw, 1.125rem);
+    line-height: 1.6;
+    color: #c4d6dd;
+    text-wrap: pretty;
+  }
+
+  .skyh-cta { position: relative; width: 100%; }
+  /* a soft shade behind the caveat and links, so they read over the brightening sky */
+  .skyh-cta::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 30%;
+    bottom: -1.5rem;
+    width: min(100%, 46rem);
+    translate: -50% 0;
+    z-index: -1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(4, 11, 18, 0.55), rgba(4, 11, 18, 0.3) 60%, transparent);
+    filter: blur(6px);
+    pointer-events: none;
+  }
+  .skyh-cta :global(.skydl-caveats), .skyh-cta :global(.skydl-others), .skyh-cta :global(.skydl-phone) { color: #cbdbe1; }
+
+  @media (max-width: 640px) {
+    .skyh { padding-top: 5.5rem; padding-bottom: 8rem; min-height: 0; }
+    .skyh-title { font-size: clamp(2.5rem, 11.4vw, 3.4rem); }
+    .skyh-chip { font-size: 0.7rem; gap: 0.4rem; padding-right: 0.7rem; }
+  }
+  .skyh-chip-short { display: none; }
+  @media (max-width: 480px) {
+    .skyh-chip-long { display: none; }
+    .skyh-chip-short { display: inline; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .skyh-sun { transition: none; }
+  }
+</style>
+
+<script>
+  import { gsap } from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  gsap.registerPlugin(ScrollTrigger);
+
+  const hero = document.querySelector<HTMLElement>(".skyh")!;
+  const frame = hero.querySelector<HTMLElement>(".skyh-frame")!;
+  const dims = hero.querySelector<HTMLElement>(".skyh-dims")!;
+  const corners = [...frame.querySelectorAll<HTMLElement>(".c")];
+
+  // the size label reads the frame's real size, like the app's selection label
+  const label = () => {
+    const r = frame.getBoundingClientRect();
+    dims.textContent = `${Math.round(r.width)} × ${Math.round(r.height)}`;
+  };
+  label();
+  new ResizeObserver(label).observe(frame);
+
+  gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
+    // where each corner starts: the matching corner of the screen
+    const fr = frame.getBoundingClientRect();
+    const from = [
+      { x: -fr.left + 16, y: -fr.top + 16 },
+      { x: innerWidth - fr.right - 16, y: -fr.top + 16 },
+      { x: -fr.left + 16, y: Math.min(innerHeight, fr.bottom + 200) - fr.bottom - 16 },
+      { x: innerWidth - fr.right - 16, y: Math.min(innerHeight, fr.bottom + 200) - fr.bottom - 16 },
+    ];
+    const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+    tl.from(hero.querySelectorAll(".skyh-title .skyh-line"), { y: 24, opacity: 0, duration: 0.9, stagger: 0.12 }, 0.2)
+      .from(hero.querySelectorAll("[data-hero-in]"), { y: 14, opacity: 0, duration: 0.8, stagger: 0.07 }, 0.05)
+      .from(corners, { x: (i) => from[i].x, y: (i) => from[i].y, opacity: 0, duration: 1.15, ease: "expo.inOut" }, 0.1)
+      .from(dims, { opacity: 0, y: 4, duration: 0.4 }, 1.05)
+      .from(hero.querySelector(".skyh-sun"), { yPercent: 18, opacity: 0.4, duration: 1.8, ease: "power2.out" }, 0);
+
+    // scrolling away: the hills drift, the sun keeps rising
+    const st = gsap.timeline({ scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: 0.6 } });
+    st.to(hero.querySelector(".h-far"), { y: -14, ease: "none" }, 0)
+      .to(hero.querySelector(".h-mid"), { y: -6, ease: "none" }, 0)
+      .to(hero.querySelector(".skyh-stars"), { opacity: 0.2, ease: "none" }, 0);
+    return () => { tl.revert(); st.scrollTrigger?.kill(); st.revert(); };
+  });
+</script>
