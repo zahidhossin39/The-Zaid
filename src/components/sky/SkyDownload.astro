@@ -12,8 +12,10 @@ interface Props {
   size?: "xl" | "md";
   /** the hero marks its button for the navbar (the Download pill shows once it scrolls away) */
   hero?: boolean;
+  /** "start": left-aligned on wide screens (the two-column hero) */
+  align?: "center" | "start";
 }
-const { size = "xl", hero = false } = Astro.props;
+const { size = "xl", hero = false, align = "center" } = Astro.props;
 const WIN = "M3 5.1 10.4 4v7.3H3V5.1Zm8.3-1.2L21 2.5v8.8h-9.7V3.9ZM3 12.6h7.4v7.3L3 18.8v-6.2Zm8.3 0H21v8.8l-9.7-1.4v-7.4Z";
 // Mark the visitor's OS before first paint, so the right caveat is there from
 // the start instead of pushing the page down a moment later.
@@ -21,7 +23,7 @@ const early = `(function(){var r=document.documentElement;if(!r.dataset.skyOs)tr
 ---
 
 <script is:inline set:html={early}></script>
-<div class={`skydl skydl--${size}`} data-sky-scope>
+<div class={`skydl skydl--${size} skydl--${align}`} data-sky-scope>
   <a class="skydl-btn" href={RELEASES_URL} data-sky-main data-magnetic {...(hero ? { "data-hero-cta": "" } : {})}>
     <span class="skydl-glow" aria-hidden="true"></span>
     <span class="skydl-icon" aria-hidden="true">
@@ -76,6 +78,13 @@ const early = `(function(){var r=document.documentElement;if(!r.dataset.skyOs)tr
 
 <style>
   .skydl { display: flex; flex-direction: column; align-items: center; gap: 1.05rem; }
+  @media (min-width: 1101px) {
+    .skydl--start { align-items: flex-start; }
+    .skydl--start .skydl-caveats { margin-left: 0; text-align: left; max-width: 34rem; text-wrap: pretty; }
+    .skydl--start :is(.skydl-others, .skydl-others ul, .skydl-phone ul) { justify-content: flex-start; }
+    .skydl--start .skydl-phone { align-items: flex-start; }
+    .skydl--start .skydl-note { margin-left: 0; text-align: left; }
+  }
 
   .skydl-btn {
     --mx: 50%;

@@ -81,7 +81,7 @@ const lines = Array.from({ length: 22 }, (_, i) => ({ w: 40 + ((i * 37) % 50), h
           </div>
         </div>
         <div class="skyt-text">
-          <h3 class="skyt-h" id="skyt-scroll-t"><kbd>L</kbd> Scrolling capture</h3>
+          <h3 class="skyt-h" id="skyt-scroll-t"><kbd aria-hidden="true">L</kbd> Scrolling capture</h3>
           <p>It scrolls a long page, chat or document for you and stitches one tall image. A sticky bar, like a chat's message box, appears once at the end, not on every frame. <kbd>Esc</kbd> stops it early.</p>
           <p class="skyt-os"><span class="sky-tag">Windows</span> <span class="sky-tag">Mac</span> <span class="sky-tag">Linux on X11</span></p>
         </div>
@@ -105,7 +105,7 @@ const lines = Array.from({ length: 22 }, (_, i) => ({ w: 40 + ((i * 37) % 50), h
           <svg class="sh-cursor" viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.5L10 19z" /></svg>
         </div>
         <div class="skyt-text">
-          <h3 class="skyt-h" id="skyt-shelf-t"><kbd>F</kbd> Pinning shelf</h3>
+          <h3 class="skyt-h" id="skyt-shelf-t"><kbd aria-hidden="true">F</kbd> Pinning shelf</h3>
           <p>With Pinning on, each shot also waits on a small shelf at the screen's edge. Drag one into a chat, an email or a doc; once dropped, it leaves the shelf.</p>
         </div>
       </article>
@@ -131,7 +131,7 @@ const lines = Array.from({ length: 22 }, (_, i) => ({ w: 40 + ((i * 37) % 50), h
           </div>
         </div>
         <div class="skyt-text">
-          <h3 class="skyt-h" id="skyt-color-t"><kbd>I</kbd> Colour picker and loupe</h3>
+          <h3 class="skyt-h" id="skyt-color-t"><kbd aria-hidden="true">I</kbd> Colour picker and loupe</h3>
           <p>Click any pixel to copy its colour as HEX, RGB, HSL or OKLCH. Pick two and it shows their WCAG contrast. <kbd>Z</kbd> brings up an 8x loupe for exact edges.</p>
         </div>
       </article>
@@ -154,10 +154,10 @@ const lines = Array.from({ length: 22 }, (_, i) => ({ w: 40 + ((i * 37) % 50), h
         <h3 class="skyt-h" id="skyt-small-t">And the little things</h3>
         <ul class="skyt-list">
           <li><b>Double-tap Right Ctrl</b> to capture (Right Cmd on a Mac; off until you turn it on; not on Wayland)</li>
-          <li>Every screen at once, sharp at any scaling</li>
+          <li>Made for several screens and mixed scaling (125%, 150%), though not all of it is hand-tested yet</li>
           <li>Click a window to capture just that window (Windows and Mac)</li>
           <li>Light and dark</li>
-          <li>Updates itself, signature checked</li>
+          <li>Updates itself on Windows, Mac and the AppImage, after checking the signature (the .deb and .rpm update with the install command)</li>
         </ul>
       </article>
     </div>
@@ -204,7 +204,7 @@ const lines = Array.from({ length: 22 }, (_, i) => ({ w: 40 + ((i * 37) % 50), h
   .skyt-vis { position: relative; border-radius: 14px; overflow: hidden; background: linear-gradient(180deg, #0d2b39, #1d4a55 70%, #6f6a52); }
 
   /* ---- scrolling capture ---- */
-  .skyt-scroll { flex: 1; min-height: 240px; display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 1rem; padding: 1.2rem; align-items: start; }
+  .skyt-scroll { flex: 1; min-height: 240px; display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 1rem; padding: 1.2rem; align-items: center; }
   .sc-win { border-radius: 10px; background: #fbfcfc; overflow: hidden; box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.6); }
   .sc-bar { display: flex; gap: 5px; padding: 8px 10px; background: #eef3f4; }
   .sc-bar i { width: 7px; height: 7px; border-radius: 50%; background: #d3dade; }

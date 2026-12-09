@@ -58,26 +58,6 @@ const chips = ["invoice", "gate", "error"];
       <p class="sr-only" aria-live="polite" data-skyg-live></p>
     </div>
 
-    <div class="skyg-real">
-      <p class="skyg-real-t">The real app <span>(from an earlier version: History has since become the Gallery page in Settings)</span></p>
-      <div class="skyg-shots">
-        <figure>
-          <img src="/skyshot/sky-overlay-crop.webp" width="900" height="500" loading="lazy" decoding="async"
-            alt="The capture screen: a selected area with its size label and the toolbar under it, with pen, arrow, box, highlighter, text, steps, colour, blur, pixelate, black box, smart redact, undo, Text, Copy and Save." />
-          <figcaption>The capture screen and its toolbar</figcaption>
-        </figure>
-        <figure>
-          <img src="/skyshot/sky-history-light.webp" width="1024" height="640" loading="lazy" decoding="async"
-            alt="History: a search box reading Search text in your screenshots, a Starred filter, and three shots with Copy, Show in folder and Delete." />
-          <figcaption>Search by the text in your shots</figcaption>
-        </figure>
-        <figure>
-          <img src="/skyshot/sky-settings-light.webp" width="900" height="660" loading="lazy" decoding="async"
-            alt="Settings, Shortcuts page in light mode: Capture an area and Grab text only, both active, and the keys in the capture screen." />
-          <figcaption>Shortcuts, in light mode</figcaption>
-        </figure>
-      </div>
-    </div>
   </div>
 </section>
 
@@ -110,7 +90,7 @@ const chips = ["invoice", "gate", "error"];
   .skyg-search svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: #3f484a; stroke-width: 2; stroke-linecap: round; flex: none; }
   .skyg-search input { flex: 1; min-width: 0; border: 0; background: none; color: #171d1e; font: 0.95rem var(--font-sans); outline: none; }
   .skyg-search input::placeholder { color: #5b6669; }
-  .skyg-search:focus-within { box-shadow: 0 0 0 3px rgba(255, 181, 60, 0.8); }
+  .skyg-search:focus-within { outline: 2px solid var(--sky-amber); outline-offset: 3px; }
   .skyg-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
   .skyg-chips button {
     min-height: 36px;

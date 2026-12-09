@@ -1,13 +1,15 @@
 ---
-// Hero: a dawn sky over a mountain line (the brand banner's mood), the
-// product lockup, the promise, and the download block. Four capture-frame
-// corners (the app's own selection, and the banner's frame) glide in from the
-// screen edges and settle around the content with a size label, like a drag in
-// the capture screen. JS off or reduced motion: the corners just sit there.
+// Hero: a dawn sky over a mountain line (the brand banner's mood). Left: the
+// lockup ("Sky Shot · Do more."), an OS-aware news chip, the promise, the lead
+// and the download block. Right: the product in one look, a small Smart Redact
+// moment: a capture frame settles around a chat, the toolbar comes up, Smart
+// redact flags the API key, email and phone, and they turn into black boxes.
+// Everything is CSS animation from the first paint (no JS needed, so no
+// flash-then-hide); it plays once and stops on the redacted frame. Reduced
+// motion and JS off: the finished frame. "Play again" (JS) restarts it.
 import SkyDownload from "./SkyDownload.astro";
 
-// Mountain ridges, drawn once at build time from a seeded random walk so the
-// markup is stable between builds.
+// Mountain ridges, drawn once at build time from a seeded random walk.
 let seed = 7;
 const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 const ridge = (base: number, amp: number, steps: number, rough: number) => {
@@ -15,7 +17,7 @@ const ridge = (base: number, amp: number, steps: number, rough: number) => {
   for (let i = 1; i <= steps; i++) {
     const x = (i / steps) * 1600;
     y += (rnd() - 0.5) * rough;
-    y += (base - y) * 0.18; // drift back toward the base line
+    y += (base - y) * 0.18;
     const peak = Math.sin(i * 0.55 + base) * amp;
     d += ` L${x.toFixed(1)} ${(y - peak).toFixed(1)}`;
   }
@@ -24,10 +26,14 @@ const ridge = (base: number, amp: number, steps: number, rough: number) => {
 const far = ridge(96, 18, 40, 22);
 const mid = ridge(126, 22, 34, 26);
 const near = ridge(160, 12, 28, 18);
-
-// a few stars in the upper sky, fixed positions
 seed = 42;
 const stars = Array.from({ length: 46 }, () => ({ x: rnd() * 100, y: rnd() * 52, r: 0.5 + rnd() * 1.1, o: 0.25 + rnd() * 0.55 }));
+
+const lines = [
+  { who: "Sam Ortiz", init: "S", hue: 32, parts: ["Deploy key: ", { k: "API key", t: "sk_live_7Hq2Xv9pLm4Rt8Wz3Kc1" }] },
+  { who: "Maya Chen", init: "M", hue: 196, parts: ["Invoices go to ", { k: "Email", t: "maya.chen@example.com" }] },
+  { who: "Priya Nair", init: "P", hue: 268, parts: ["Call me if it breaks: ", { k: "Phone", t: "+1 415 555 0132" }] },
+] as const;
 ---
 
 <section class="skyh" aria-labelledby="skyh-title">
@@ -44,36 +50,69 @@ const stars = Array.from({ length: 46 }, () => ({ x: rnd() * 100, y: rnd() * 52,
   </div>
 
   <div class="skyh-inner">
-    <div class="skyh-frame" aria-hidden="true">
-      <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
-      <span class="skyh-dims">1180 × 640</span>
+    <div class="skyh-copy">
+      <p class="skyh-brand hin hin-1">
+        <img class="skyh-logo" src="/skyshot/sky-icon-192.webp" alt="" width="56" height="56" fetchpriority="high" />
+        <span class="skyh-name">Sky Shot</span>
+        <span class="skyh-tag">Do more.</span>
+      </p>
+
+      <!-- news for this visitor's system (the inline OS script marks <html> before paint) -->
+      <div class="skyh-news hin hin-2">
+        <a class="skyh-chip chip--any" href="#record"><span class="skyh-chip-new">New</span><span>Screen recording on Windows, and Linux in a test build</span><span aria-hidden="true">→</span></a>
+        <a class="skyh-chip chip--windows" href="#record"><span class="skyh-chip-new">New in 1.4</span><span>Recording that keeps your screen clear</span><span aria-hidden="true">→</span></a>
+        <a class="skyh-chip chip--linux" href="#record"><span class="skyh-chip-new">New in 1.5</span><span>Screen recording on Linux, a test build</span><span aria-hidden="true">→</span></a>
+        <a class="skyh-chip chip--mac" href="#more"><span class="skyh-chip-new">Mac</span><span>Reads the text in shots with Apple Vision, offline</span><span aria-hidden="true">→</span></a>
+        <a class="skyh-chip chip--phone" href="#try"><span class="skyh-chip-new">Demo</span><span>Try Smart Redact on this page</span><span aria-hidden="true">→</span></a>
+      </div>
+
+      <h1 class="skyh-title" id="skyh-title">
+        <span class="skyh-line hin hin-3">Screenshots with the</span>{" "}
+        <span class="skyh-line hin hin-4"><em>private bits blacked out.</em></span>
+      </h1>
+
+      <p class="skyh-lead hin hin-5">
+        A free screenshot app for Windows, Mac and Linux. Drag an area, and Smart Redact flags emails, card
+        numbers and API keys for you to black out. Then copy the text, mark it up and send it on.
+      </p>
+
+      <div class="skyh-cta hin hin-6">
+        <SkyDownload size="xl" hero align="start" />
+      </div>
     </div>
 
-    <p class="skyh-brand" data-hero-in>
-      <img class="skyh-logo" src="/skyshot/sky-icon-192.webp" alt="" width="56" height="56" fetchpriority="high" />
-      <span class="skyh-name">Sky Shot</span>
-    </p>
-
-    <a class="skyh-chip" href="#record" data-hero-in>
-      <span class="skyh-chip-new">New in 1.5</span>
-      <span class="skyh-chip-long">Screen recording on Linux, as a test build</span>
-      <span class="skyh-chip-short">Linux recording (test)</span>
-      <span aria-hidden="true">→</span>
-    </a>
-
-    <h1 class="skyh-title" id="skyh-title">
-      <span class="skyh-line">Capture it. Hide what's private.</span>{" "}
-      <span class="skyh-line"><em>Do more.</em></span>
-    </h1>
-
-    <p class="skyh-lead" data-hero-in>
-      A free screenshot app for Windows, Mac and Linux. Drag an area, black out what's private, copy the text
-      in it, mark it up and send it on. On Windows it records your screen too.
-    </p>
-
-    <div class="skyh-cta" data-hero-in>
-      <SkyDownload size="xl" hero />
-    </div>
+    <!-- the product, in one look (decorative; described for screen readers) -->
+    <figure class="skyv" data-skyv>
+      <div class="skyv-stage" aria-hidden="true">
+        <div class="skyv-frame">
+          <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+          <span class="skyv-dims">612 × 318</span>
+        </div>
+        <div class="skyv-card">
+          <div class="skyv-bar"><span class="dots"><i></i><i></i><i></i></span><b># launch</b></div>
+          <div class="skyv-msgs">
+            {lines.map((l, i) => (
+              <div class="skyv-msg">
+                <span class="skyv-av" style={`--h:${l.hue}`}>{l.init}</span>
+                <p><b>{l.who}</b><br />{l.parts.map((p) => (typeof p === "string" ? p : <span class="skyv-tok" style={`--i:${i}`}><span class="skyv-flag">{p.k}</span>{p.t}</span>))}</p>
+              </div>
+            ))}
+          </div>
+          <span class="skyv-scan"></span>
+        </div>
+        <div class="skyv-tools">
+          <span class="skyv-btn skyv-btn--smart"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.4 3 8.3 7 9.5 4-1.2 7-5.1 7-9.5V6l-7-3Z" /><path d="m9 12 2 2 4-4" /></svg>Smart redact <kbd>S</kbd></span>
+          <span class="skyv-btn">Text</span>
+          <span class="skyv-sep"></span>
+          <span class="skyv-btn">Copy</span>
+          <span class="skyv-btn skyv-btn--save">Save</span>
+        </div>
+      </div>
+      <figcaption class="skyv-cap">
+        <span class="skyv-cap-t">Smart Redact found an API key, an email and a phone number, and blacked them out.</span>
+        <button type="button" class="skyv-again" data-skyv-again>Play again</button>
+      </figcaption>
+    </figure>
   </div>
 </section>
 
@@ -82,14 +121,13 @@ const stars = Array.from({ length: 46 }, () => ({ x: rnd() * 100, y: rnd() * 52,
     position: relative;
     display: grid;
     place-items: center;
-    min-height: min(100svh, 980px);
+    min-height: min(100svh, 1000px);
     overflow: hidden;
     isolation: isolate;
-    padding: clamp(5.5rem, 12svh, 8rem) var(--sky-gutter) clamp(7.5rem, 16svh, 10.5rem);
+    padding: clamp(5rem, 11svh, 7.5rem) var(--sky-gutter) clamp(6.5rem, 14svh, 9.5rem);
     /* measured from the bottom, so the bright horizon stays under the hills, below the text */
     background: linear-gradient(0deg, #e9a04a 0, #b88c5a 44px, #3f7a7c 96px, #1b4f5e 150px, #0f3646 220px, #0a2433 340px, #061521 62%, #040b12 100%);
   }
-  /* the hills' near layer is the page colour, so the hero flows into the next section */
   .skyh-sky { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
   .skyh-stars { position: absolute; inset: 0; width: 100%; height: 100%; }
   .skyh-sun {
@@ -102,13 +140,12 @@ const stars = Array.from({ length: 46 }, () => ({ x: rnd() * 100, y: rnd() * 52,
     border-radius: 50%;
     background: radial-gradient(closest-side, rgba(255, 214, 140, 0.95), rgba(255, 181, 60, 0.55) 30%, rgba(240, 138, 80, 0.2) 58%, transparent 80%);
     filter: blur(8px);
-    transition: transform 1.2s cubic-bezier(.2, .8, .2, 1), opacity 1.2s ease;
+    transition: transform 1.2s cubic-bezier(.2, .8, .2, 1);
     transform-origin: 50% 100%;
   }
-  /* pointing at Download: the sun comes up a little */
   .skyh:has(.skydl-btn:hover) .skyh-sun,
   .skyh:has(.skydl-btn:focus-visible) .skyh-sun { transform: translateY(-5%) scale(1.06); }
-  .skyh-hills { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: clamp(110px, 17vw, 240px); }
+  .skyh-hills { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: clamp(100px, 14vw, 210px); }
   .h-far { fill: #23485a; opacity: 0.75; }
   .h-mid { fill: #12293a; }
   .h-near { fill: var(--sky-bg); }
@@ -117,55 +154,21 @@ const stars = Array.from({ length: 46 }, () => ({ x: rnd() * 100, y: rnd() * 52,
     position: relative;
     width: 100%;
     max-width: var(--sky-max);
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    gap: clamp(2rem, 4.5vw, 4.5rem);
     align-items: center;
-    text-align: center;
   }
-
-  /* ---- capture frame around the content ---- */
-  .skyh-frame {
-    position: absolute;
-    inset: -2.2rem -1rem -2rem;
-    pointer-events: none;
-  }
-  .skyh-frame .c {
-    position: absolute;
-    width: 26px;
-    height: 26px;
-    border: 0 solid rgba(230, 244, 247, 0.75);
-  }
-  .skyh-frame .tl { top: 0; left: 0; border-top-width: 2px; border-left-width: 2px; }
-  .skyh-frame .tr { top: 0; right: 0; border-top-width: 2px; border-right-width: 2px; }
-  .skyh-frame .bl { bottom: 0; left: 0; border-bottom-width: 2px; border-left-width: 2px; }
-  .skyh-frame .br { bottom: 0; right: 0; border-bottom-width: 2px; border-right-width: 2px; }
-  .skyh-dims {
-    position: absolute;
-    top: 0.5rem;
-    left: 2.1rem;
-    padding: 0.15rem 0.5rem;
-    border-radius: 6px;
-    background: rgba(4, 11, 18, 0.72);
-    color: #e6f4f7;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.02em;
-    white-space: nowrap;
-  }
-  @media (max-width: 640px) {
-    .skyh-frame { inset: -1.4rem -0.4rem -1.4rem; }
-    .skyh-frame .c { width: 18px; height: 18px; }
-    .skyh-dims { display: none; }
-  }
+  .skyh-copy { min-width: 0; }
 
   /* ---- lockup ---- */
   .skyh-brand {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: 0.75rem;
-    margin: 0 0 clamp(0.9rem, 2.2svh, 1.3rem);
+    gap: 0.7rem;
+    margin: 0 0 clamp(0.8rem, 2svh, 1.2rem);
     font-family: var(--font-display);
-    font-size: clamp(1.6rem, 2.3vw, 2.2rem);
+    font-size: clamp(1.5rem, 2vw, 2rem);
     line-height: 1;
     letter-spacing: -0.02em;
     color: var(--color-text);
@@ -176,21 +179,23 @@ const stars = Array.from({ length: 46 }, () => ({ x: rnd() * 100, y: rnd() * 52,
     border-radius: 0.38em;
     box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 12px 30px -8px rgba(255, 181, 60, 0.45);
   }
+  .skyh-tag { margin-left: 0.15rem; font-style: italic; color: var(--sky-peach); font-size: 0.8em; }
 
-  /* ---- what's new ---- */
+  /* ---- news chip, one per system ---- */
+  .skyh-news { margin-bottom: clamp(1rem, 2.4svh, 1.5rem); }
   .skyh-chip {
-    display: inline-flex;
+    display: none;
     align-items: center;
     gap: 0.5rem;
+    max-width: 100%;
     min-height: 36px;
-    margin-bottom: clamp(1rem, 2.6svh, 1.6rem);
     padding: 0.3rem 0.9rem 0.3rem 0.4rem;
     border-radius: 999px;
     border: 1px solid rgba(130, 211, 227, 0.32);
     background: rgba(130, 211, 227, 0.08);
     color: var(--color-text);
     font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     letter-spacing: 0.01em;
     text-decoration: none;
     transition: border-color 0.3s ease, background 0.3s ease;
@@ -199,6 +204,7 @@ const stars = Array.from({ length: 46 }, () => ({ x: rnd() * 100, y: rnd() * 52,
   .skyh-chip:hover { border-color: var(--sky-teal); background: rgba(130, 211, 227, 0.16); }
   .skyh-chip:focus-visible { outline: 2px solid var(--sky-teal); outline-offset: 3px; }
   .skyh-chip-new {
+    flex: none;
     padding: 0.15rem 0.55rem;
     border-radius: 999px;
     background: var(--sky-teal);
@@ -209,13 +215,19 @@ const stars = Array.from({ length: 46 }, () => ({ x: rnd() * 100, y: rnd() * 52,
     font-size: 0.66rem;
     white-space: nowrap;
   }
+  /* unknown system or no JS: the neutral chip */
+  :global(html:not([data-sky-os="windows"]):not([data-sky-os="mac"]):not([data-sky-os="linux"]):not([data-sky-phone])) .chip--any,
+  :global(html[data-sky-os="windows"]:not([data-sky-phone])) .chip--windows,
+  :global(html[data-sky-os="linux"]:not([data-sky-phone])) .chip--linux,
+  :global(html[data-sky-os="mac"]:not([data-sky-phone])) .chip--mac,
+  :global(html[data-sky-phone]) .chip--phone { display: inline-flex; }
 
   /* ---- the promise ---- */
   .skyh-title {
     margin: 0;
     font-family: var(--font-display);
     font-weight: 400;
-    font-size: clamp(2.7rem, min(6.6vw, 10.4svh), 6.4rem);
+    font-size: clamp(2.6rem, min(5.1vw, 8.6svh), 5.2rem);
     line-height: 1;
     letter-spacing: -0.03em;
     color: var(--color-text);
@@ -232,43 +244,173 @@ const stars = Array.from({ length: 46 }, () => ({ x: rnd() * 100, y: rnd() * 52,
     background-clip: text;
     color: transparent;
   }
-
   .skyh-lead {
-    max-width: 40rem;
-    margin: clamp(0.9rem, 2.2svh, 1.4rem) 0 clamp(1.4rem, 3.4svh, 2.2rem);
-    font-size: clamp(1rem, 1.5vw, 1.125rem);
+    max-width: 36rem;
+    margin: clamp(0.8rem, 2svh, 1.2rem) 0 clamp(1.2rem, 3svh, 1.9rem);
+    font-size: clamp(1rem, 1.3vw, 1.1rem);
     line-height: 1.6;
     color: #c4d6dd;
     text-wrap: pretty;
   }
-
-  .skyh-cta { position: relative; width: 100%; }
-  /* a soft shade behind the caveat and links, so they read over the brightening sky */
-  .skyh-cta::before {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: 30%;
-    bottom: -1.5rem;
-    width: min(100%, 46rem);
-    translate: -50% 0;
-    z-index: -1;
-    border-radius: 50%;
-    background: radial-gradient(closest-side, rgba(4, 11, 18, 0.55), rgba(4, 11, 18, 0.3) 60%, transparent);
-    filter: blur(6px);
-    pointer-events: none;
-  }
+  .skyh-cta { position: relative; }
   .skyh-cta :global(.skydl-caveats), .skyh-cta :global(.skydl-others), .skyh-cta :global(.skydl-phone) { color: #cbdbe1; }
 
-  @media (max-width: 640px) {
-    .skyh { padding-top: 5.5rem; padding-bottom: 8rem; min-height: 0; }
-    .skyh-title { font-size: clamp(2.5rem, 11.4vw, 3.4rem); }
-    .skyh-chip { font-size: 0.7rem; gap: 0.4rem; padding-right: 0.7rem; }
+  /* ---- the product moment ---- */
+  .skyv { position: relative; margin: 0; min-width: 0; }
+  .skyv-stage { position: relative; padding: 1.6rem 1.1rem 0; }
+  .skyv-frame { position: absolute; inset: 1.1rem 0.6rem 3.7rem; pointer-events: none; z-index: 2; }
+  .skyv-frame .c { position: absolute; width: 22px; height: 22px; border: 0 solid var(--sky-teal); }
+  .skyv-frame .tl { top: 0; left: 0; border-top-width: 2px; border-left-width: 2px; }
+  .skyv-frame .tr { top: 0; right: 0; border-top-width: 2px; border-right-width: 2px; }
+  .skyv-frame .bl { bottom: 0; left: 0; border-bottom-width: 2px; border-left-width: 2px; }
+  .skyv-frame .br { bottom: 0; right: 0; border-bottom-width: 2px; border-right-width: 2px; }
+  /* the size label sits on the selection, as in the app */
+  .skyv-dims {
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + 5px);
+    padding: 0.1rem 0.45rem;
+    border-radius: 5px;
+    background: rgba(4, 11, 18, 0.85);
+    color: #e6f4f7;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    white-space: nowrap;
   }
-  .skyh-chip-short { display: none; }
-  @media (max-width: 480px) {
-    .skyh-chip-long { display: none; }
-    .skyh-chip-short { display: inline; }
+  .skyv-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #fbfcfc;
+    color: #1d2327;
+    font-family: var(--font-sans);
+    font-size: clamp(11px, 1vw, 13.5px);
+    line-height: 1.45;
+    box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(0, 0, 0, 0.08), 0 0 90px -30px rgba(130, 211, 227, 0.5);
+  }
+  .skyv-bar { display: flex; align-items: center; gap: 0.8em; padding: 0.6em 1em; border-bottom: 1px solid #e6ebed; background: #f3f6f7; font-size: 0.92em; }
+  .skyv-bar .dots { display: flex; gap: 0.4em; }
+  .skyv-bar .dots i { width: 0.7em; height: 0.7em; border-radius: 50%; background: #d3dade; }
+  .skyv-msgs { display: grid; gap: 0.75em; padding: 0.9em 1.1em 1.1em; }
+  .skyv-msg { display: flex; gap: 0.7em; }
+  .skyv-msg p { margin: 0; color: #2a3236; min-width: 0; }
+  .skyv-msg b { font-size: 0.92em; color: #171d1e; }
+  .skyv-av { flex: none; display: grid; place-items: center; width: 2.1em; height: 2.1em; border-radius: 0.6em; background: hsl(var(--h) 60% 88%); color: hsl(var(--h) 55% 30%); font-weight: 700; font-size: 0.9em; }
+  .skyv-tok { position: relative; white-space: nowrap; border-radius: 3px; background: #0c0f11; color: transparent; box-shadow: 0 0 0 2px #0c0f11; }
+  .skyv-flag {
+    position: absolute;
+    right: -2px;
+    bottom: calc(100% + 4px);
+    padding: 0 0.4em;
+    border-radius: 4px;
+    background: #ff5d5d;
+    color: #2a0505;
+    font-size: 0.72em;
+    font-weight: 600;
+    line-height: 1.5;
+    opacity: 0;
+  }
+  .skyv-scan { position: absolute; left: 0; right: 0; top: 0; height: 40%; opacity: 0; background: linear-gradient(180deg, transparent, rgba(130, 211, 227, 0.25) 85%, rgba(130, 211, 227, 0.9)); pointer-events: none; }
+  .skyv-tools {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+    width: max-content;
+    max-width: 100%;
+    margin: 1.1rem auto 0;
+    padding: 0.28rem;
+    border-radius: 999px;
+    background: rgba(18, 24, 28, 0.95);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 14px 30px -10px rgba(0, 0, 0, 0.7);
+  }
+  .skyv-btn { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.42rem 0.7rem; border-radius: 999px; color: #e6f4f7; font-size: 0.76rem; font-weight: 500; white-space: nowrap; }
+  .skyv-btn svg { width: 0.95rem; height: 0.95rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .skyv-btn kbd { font-size: 0.62rem; padding: 0 0.28rem; min-width: 0; color: inherit; border-color: rgba(4, 22, 28, 0.3); background: transparent; }
+  .skyv-btn--smart { background: var(--sky-teal); color: #04161c; }
+  .skyv-btn--save { background: rgba(130, 211, 227, 0.16); }
+  .skyv-sep { width: 1px; height: 1.1rem; background: rgba(255, 255, 255, 0.14); }
+  .skyv-cap { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.2rem 0.8rem; margin-top: 0.8rem; color: #b9cdd4; font-size: 0.8rem; text-align: center; }
+  .skyv-again {
+    display: none;
+    align-items: center;
+    min-height: 32px;
+    padding: 0 0.75rem;
+    border-radius: 999px;
+    border: 1px solid rgba(130, 211, 227, 0.35);
+    background: transparent;
+    color: var(--color-text);
+    font: 500 0.78rem var(--font-sans);
+    cursor: pointer;
+  }
+  .skyv-again:hover { border-color: var(--sky-teal); }
+  .skyv-again:focus-visible { outline: 2px solid var(--sky-amber); outline-offset: 2px; }
+  @media (pointer: coarse) { .skyv-again { min-height: 44px; } }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .skyv-again { display: inline-flex; }
+  }
+
+  /* ---- motion: CSS from the first paint, so nothing is shown and then hidden.
+     The finished frame is the default (reduced motion, JS off). ---- */
+  @media (prefers-reduced-motion: no-preference) {
+    .hin { animation: skyh-rise 0.8s cubic-bezier(.2, .8, .2, 1) both; }
+    .hin-1 { animation-delay: 0.02s; } .hin-2 { animation-delay: 0.08s; } .hin-3 { animation-delay: 0.12s; }
+    .hin-4 { animation-delay: 0.2s; } .hin-5 { animation-delay: 0.28s; } .hin-6 { animation-delay: 0.36s; }
+    .skyh-sun { animation: skyh-sun 1.8s cubic-bezier(.2, .8, .2, 1) both; }
+
+    .skyv .c { animation: skyv-corner 0.9s cubic-bezier(.7, 0, .2, 1) 0.15s both; }
+    .skyv .tl { --dx: -40px; --dy: -34px; } .skyv .tr { --dx: 40px; --dy: -34px; }
+    .skyv .bl { --dx: -40px; --dy: 34px; } .skyv .br { --dx: 40px; --dy: 34px; }
+    .skyv-card { animation: skyv-in 0.7s ease 0s both; }
+    .skyv-dims { animation: skyv-fade 0.35s ease 0.95s both; }
+    .skyv-tools { animation: skyv-up 0.4s cubic-bezier(.2, .8, .2, 1) 1.05s both; }
+    .skyv-btn--smart { animation: skyv-press 0.35s ease 1.55s both; }
+    .skyv-scan { animation: skyv-scan 0.7s cubic-bezier(.4, 0, .2, 1) 1.7s both; }
+    .skyv-tok { animation: skyv-tok 1.5s ease both; animation-delay: calc(2.25s + var(--i) * 0.12s); }
+    .skyv-flag { animation: skyv-flag 1.5s ease both; animation-delay: calc(2.25s + var(--i) * 0.12s); }
+    .skyv-cap-t { animation: skyv-fade 0.4s ease 3.6s both; }
+  }
+  /* narrow screens: the vignette sits below the button, so it waits until it's seen */
+  @media (max-width: 1100px) {
+    :global(html.js) .skyv:not(.is-seen) *, :global(html.js) .skyv:not(.is-seen) { animation-play-state: paused; }
+  }
+  @keyframes skyh-rise { from { opacity: 0; transform: translateY(14px); } }
+  @keyframes skyh-sun { from { transform: translateY(14%); opacity: 0.5; } }
+  @keyframes skyv-corner { from { opacity: 0; transform: translate(var(--dx), var(--dy)); } }
+  @keyframes skyv-in { from { opacity: 0; transform: translateY(10px); } }
+  @keyframes skyv-fade { from { opacity: 0; } }
+  @keyframes skyv-up { from { opacity: 0; transform: translateY(8px); } }
+  @keyframes skyv-press { 0% { background: rgba(255, 255, 255, 0.06); color: #e6f4f7; } 40% { transform: scale(0.94); } 100% { transform: none; } }
+  @keyframes skyv-scan { 0% { opacity: 1; transform: translateY(-100%); } 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(260%); } }
+  /* plain text, then a dashed red flag, then a black box */
+  @keyframes skyv-tok {
+    0% { background: transparent; color: inherit; box-shadow: 0 0 0 0 transparent; outline: 1.5px dashed transparent; outline-offset: 3px; }
+    8% { outline-color: #ff5d5d; background: rgba(255, 93, 93, 0.12); color: inherit; box-shadow: 0 0 0 0 transparent; }
+    62% { outline-color: #ff5d5d; background: rgba(255, 93, 93, 0.12); color: inherit; box-shadow: 0 0 0 0 transparent; }
+    78% { outline-color: transparent; background: #0c0f11; color: transparent; box-shadow: 0 0 0 2px #0c0f11; }
+    100% { outline-color: transparent; background: #0c0f11; color: transparent; box-shadow: 0 0 0 2px #0c0f11; }
+  }
+  @keyframes skyv-flag { 0% { opacity: 0; } 8%, 62% { opacity: 1; } 78%, 100% { opacity: 0; } }
+
+  @media (max-width: 1100px) {
+    .skyh-inner { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: 2.5rem; }
+    .skyh-copy { display: flex; flex-direction: column; align-items: center; }
+    .skyh-brand { justify-content: center; }
+    .skyh-title { max-width: 16ch; }
+    .skyv { width: min(100%, 34rem); }
+  }
+  @media (max-width: 640px) {
+    .skyh { padding-top: 5.25rem; padding-bottom: 6rem; min-height: 0; }
+    .skyh-title { font-size: clamp(2.4rem, 11vw, 3.3rem); }
+    .skyh-chip { font-size: 0.7rem; gap: 0.4rem; padding-right: 0.7rem; text-align: left; }
+    .skyv-stage { padding: 1.5rem 0.6rem 0; }
+    .skyv-frame { inset: 1rem 0.1rem 3.4rem; }
+    .skyv-btn { padding: 0.4rem 0.55rem; font-size: 0.72rem; }
+    .skyv-btn kbd { display: none; }
+  }
+  @media (max-width: 380px) {
+    .skyv-btn--save, .skyv-sep { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
     .skyh-sun { transition: none; }
@@ -281,39 +423,35 @@ const stars = Array.from({ length: 46 }, () => ({ x: rnd() * 100, y: rnd() * 52,
   gsap.registerPlugin(ScrollTrigger);
 
   const hero = document.querySelector<HTMLElement>(".skyh")!;
-  const frame = hero.querySelector<HTMLElement>(".skyh-frame")!;
-  const dims = hero.querySelector<HTMLElement>(".skyh-dims")!;
-  const corners = [...frame.querySelectorAll<HTMLElement>(".c")];
+  const fig = hero.querySelector<HTMLElement>("[data-skyv]")!;
+  const dims = fig.querySelector<HTMLElement>(".skyv-dims")!;
+  const frame = fig.querySelector<HTMLElement>(".skyv-frame")!;
 
-  // the size label reads the frame's real size, like the app's selection label
+  // the label reads the frame's real size (at a 1.5x display), like the app's selection label
   const label = () => {
     const r = frame.getBoundingClientRect();
-    dims.textContent = `${Math.round(r.width)} × ${Math.round(r.height)}`;
+    if (r.width) dims.textContent = `${Math.round(r.width * 1.5)} × ${Math.round(r.height * 1.5)}`;
   };
   label();
   new ResizeObserver(label).observe(frame);
 
-  gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
-    // where each corner starts: the matching corner of the screen
-    const fr = frame.getBoundingClientRect();
-    const from = [
-      { x: -fr.left + 16, y: -fr.top + 16 },
-      { x: innerWidth - fr.right - 16, y: -fr.top + 16 },
-      { x: -fr.left + 16, y: Math.min(innerHeight, fr.bottom + 200) - fr.bottom - 16 },
-      { x: innerWidth - fr.right - 16, y: Math.min(innerHeight, fr.bottom + 200) - fr.bottom - 16 },
-    ];
-    const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-    tl.from(hero.querySelectorAll(".skyh-title .skyh-line"), { y: 24, opacity: 0, duration: 0.9, stagger: 0.12 }, 0.2)
-      .from(hero.querySelectorAll("[data-hero-in]"), { y: 14, opacity: 0, duration: 0.8, stagger: 0.07 }, 0.05)
-      .from(corners, { x: (i) => from[i].x, y: (i) => from[i].y, opacity: 0, duration: 1.15, ease: "expo.inOut" }, 0.1)
-      .from(dims, { opacity: 0, y: 4, duration: 0.4 }, 1.05)
-      .from(hero.querySelector(".skyh-sun"), { yPercent: 18, opacity: 0.4, duration: 1.8, ease: "power2.out" }, 0);
+  new IntersectionObserver(([e], io) => {
+    if (!e.isIntersecting) return;
+    fig.classList.add("is-seen");
+    io.disconnect();
+  }, { threshold: 0.5 }).observe(fig);
 
-    // scrolling away: the hills drift, the sun keeps rising
+  // "Play again": restart every CSS animation inside the figure
+  fig.querySelector("[data-skyv-again]")?.addEventListener("click", () => {
+    fig.getAnimations({ subtree: true }).forEach((a) => { a.cancel(); a.play(); });
+  });
+
+  // scrolling away: the hills drift, the stars fade (scrubbed, so it never runs on its own)
+  gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
     const st = gsap.timeline({ scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: 0.6 } });
     st.to(hero.querySelector(".h-far"), { y: -14, ease: "none" }, 0)
       .to(hero.querySelector(".h-mid"), { y: -6, ease: "none" }, 0)
       .to(hero.querySelector(".skyh-stars"), { opacity: 0.2, ease: "none" }, 0);
-    return () => { tl.revert(); st.scrollTrigger?.kill(); st.revert(); };
+    return () => { st.scrollTrigger?.kill(); st.revert(); };
   });
 </script>

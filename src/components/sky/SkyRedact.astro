@@ -29,7 +29,7 @@ const msgs = [
         pixels themselves.
       </p>
       <ol class="skyr-steps">
-        <li><span>Drag across the chat, or capture all of it.</span></li>
+        <li><span><span class="tf">Drag across the chat, or capture all of it.</span><span class="tc">Tap the chat to capture it.</span></span></li>
         <li><span>Press <b>Smart redact</b> or <kbd>S</kbd>.</span></li>
         <li><span>Click a box to keep it, then <b>Redact all</b> or <kbd>Enter</kbd>.</span></li>
         <li><span>Press <b>Text</b> or <kbd>T</kbd> to copy what's left.</span></li>
@@ -65,7 +65,7 @@ const msgs = [
         </div>
 
         <div class="skyr-dim" aria-hidden="true">
-          <span class="skyr-hint"><svg viewBox="0 0 24 24"><path d="M12 3v6M12 15v6M3 12h6M15 12h6" /></svg>Drag across the chat</span>
+          <span class="skyr-hint"><svg viewBox="0 0 24 24"><path d="M12 3v6M12 15v6M3 12h6M15 12h6" /></svg><span class="tf">Drag across the chat</span><span class="tc">Tap the chat to capture it</span></span>
         </div>
         <div class="skyr-sel" data-skyr-sel aria-hidden="true" style="left:4.5%;top:6%;width:91%;height:80%">
           <span class="skyr-dims" data-skyr-dims>640 × 360</span>
@@ -77,11 +77,11 @@ const msgs = [
         <div class="skyr-bar" data-skyr-bar role="toolbar" aria-label="Capture tools" hidden>
           <button type="button" class="skyr-tool skyr-tool--main" data-skyr-act="smart" aria-keyshortcuts="S">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.4 3 8.3 7 9.5 4-1.2 7-5.1 7-9.5V6l-7-3Z" /><path d="m9 12 2 2 4-4" /></svg>
-            <span>Smart redact</span><kbd aria-hidden="true">S</kbd>
+            <span class="skyr-lbl">Smart redact</span><kbd aria-hidden="true">S</kbd>
           </button>
           <button type="button" class="skyr-tool" data-skyr-act="text" aria-keyshortcuts="T">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5h16v2M9 19h6M12 5v14" /></svg>
-            <span>Text</span><kbd aria-hidden="true">T</kbd>
+            <span class="skyr-lbl">Text</span><kbd aria-hidden="true">T</kbd>
           </button>
           <span class="skyr-sep" aria-hidden="true"></span>
           <div class="skyr-style" role="radiogroup" aria-label="Hide with">
@@ -141,8 +141,12 @@ const msgs = [
     display: grid;
     grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
     gap: clamp(2rem, 5vw, 4.5rem);
-    align-items: center;
+    align-items: start;
   }
+  .skyr-copy { padding-top: clamp(0rem, 2vw, 2rem); }
+  /* the touch wording replaces the mouse wording on touch screens */
+  .tc { display: none; }
+  @media (pointer: coarse) { .tf { display: none; } .tc { display: inline; } }
   .skyr-steps { counter-reset: s; display: grid; gap: 0.55rem; margin: 1.6rem 0 0; padding: 0; list-style: none; }
   .skyr-steps li { counter-increment: s; display: flex; gap: 0.75rem; align-items: baseline; color: var(--color-text); font-size: 0.98rem; line-height: 1.5; }
   .skyr-steps li::before {
@@ -488,7 +492,10 @@ const msgs = [
     .skyr-style .lg { display: none; }
     .skyr-style .sm { display: inline; }
     .skyr-tool { padding: 0 0.6rem; }
-    .skyr-sep:last-of-type { display: none; }
+    /* phones: the two main tools become icons (their names stay for screen readers) */
+    .skyr-bar .skyr-lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .skyr-bar .skyr-tool { width: 2.5rem; padding: 0; justify-content: center; }
+    .skyr-bar { flex-wrap: wrap; justify-content: center; border-radius: 22px; }
     .skyr-flags :global(.skyr-flag span) { font-size: 0.56rem; padding: 0 0.3rem; }
     .skyr-tool kbd { display: none; }
     .skyr-review-t { white-space: normal; font-size: 0.75rem; }
@@ -590,8 +597,8 @@ const msgs = [
 
     function inside(tok: HTMLElement) {
       const r = sr(), s = selRect(), t = tok.getBoundingClientRect();
-      const cx = t.left - r.left + t.width / 2, cy = t.top - r.top + t.height / 2;
-      return cx > s.x && cx < s.x + s.w && cy > s.y && cy < s.y + s.h;
+      const x = t.left - r.left, y = t.top - r.top;
+      return x >= s.x - 1 && x + t.width <= s.x + s.w + 1 && y >= s.y - 1 && y + t.height <= s.y + s.h + 1;
     }
 
     function clearFlags() { flagged = []; flagsEl.innerHTML = ""; }
@@ -696,20 +703,38 @@ const msgs = [
       if (state === "idle") return;
       if (state === "review") back();
       const s = selRect(), r = sr();
-      const lines: string[] = [];
-      app.querySelectorAll<HTMLElement>("[data-skyr-msg]").forEach((m) => {
-        const t = m.querySelector<HTMLElement>(".skyr-text")!;
-        const b = t.getBoundingClientRect();
-        const cy = b.top - r.top + b.height / 2;
-        if (cy < s.y || cy > s.y + s.h) return;
-        const c = t.cloneNode(true) as HTMLElement;
-        // redacted words aren't in the image any more, so they can't be read
-        c.querySelectorAll<HTMLElement>(".skyr-tok").forEach((k) => {
-          if (/is-(box|blur|pix)/.test(k.className)) k.textContent = "█".repeat(Math.min(12, Math.max(4, Math.round((k.textContent || "").length / 2))));
-        });
-        const who = m.dataset.who;
-        lines.push(`${who ? who + ": " : "    "}${c.textContent?.replace(/\s+/g, " ").trim()}`);
-      });
+      // every word whose box is wholly inside the area, read like OCR: top to bottom, left to right
+      const words: { x: number; y: number; t: string; tok: Element | null }[] = [];
+      const walk = document.createTreeWalker(app, NodeFilter.SHOW_TEXT);
+      const range = document.createRange();
+      for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+        const el = n.parentElement;
+        if (!el || el.closest(".skyr-av, .dots")) continue;
+        const tok = el.closest(".skyr-tok");
+        const gone = !!tok && /is-(box|blur|pix)/.test(tok.className);
+        const re = /\S+/g;
+        const txt = n.textContent || "";
+        for (let m = re.exec(txt); m; m = re.exec(txt)) {
+          range.setStart(n, m.index);
+          range.setEnd(n, m.index + m[0].length);
+          const b = range.getBoundingClientRect();
+          if (!b.width) continue;
+          const x = b.left - r.left, y = b.top - r.top;
+          if (x < s.x - 1 || x + b.width > s.x + s.w + 1 || y < s.y - 1 || y + b.height > s.y + s.h + 1) continue;
+          // a redacted word isn't in the image any more: OCR sees a block
+          words.push({ x, y: y + b.height / 2, t: gone ? "█".repeat(Math.max(3, Math.min(10, Math.round(m[0].length / 2)))) : m[0], tok: gone ? tok : null });
+        }
+      }
+      words.sort((a, b) => a.y - b.y || a.x - b.x);
+      const rows: (typeof words)[] = [];
+      for (const w of words) {
+        const row = rows[rows.length - 1];
+        if (row && Math.abs(row[0].y - w.y) < 6) row.push(w);
+        else rows.push([w]);
+      }
+      const lines = rows.map((row) => row.sort((a, b) => a.x - b.x)
+        .filter((w, i) => !(w.tok && i > 0 && row[i - 1].tok === w.tok)) // one block per hidden item
+        .map((w) => w.t).join(" ").replace(/ ([.,;:!?)])/g, "$1"));
       out.value = lines.length ? lines.join("\n") : "(No text in this area.)";
       out.rows = Math.min(7, Math.max(3, lines.length));
       ocr.hidden = false;
@@ -750,7 +775,7 @@ const msgs = [
       bar.hidden = true;
       review.hidden = true;
       setState("idle");
-      say("Started over. Drag across the chat, or use Capture the whole chat.");
+      say(matchMedia("(pointer: coarse)").matches ? "Started over. Tap the chat to capture it." : "Started over. Drag across the chat, or use Capture the whole chat.");
       allBtn.focus({ preventScroll: true });
     }
 
@@ -758,6 +783,13 @@ const msgs = [
       style = v;
       root.querySelectorAll<HTMLElement>("[data-skyr-style]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.skyrStyle === v)));
       pill.hidden = v === "box";
+      // redactions already applied take the new style straight away
+      const applied = toks.filter((t) => /is-(box|blur|pix)/.test(t.className));
+      applied.forEach((t) => { t.classList.remove("is-box", "is-blur", "is-pix"); t.classList.add(`is-${v}`); });
+      if (applied.length) {
+        const how = v === "box" ? "black boxes" : v === "blur" ? "blurred" : "pixelated";
+        say(`${applied.length} ${applied.length === 1 ? "redaction is" : "redactions are"} now ${how}.${v !== "box" ? " Blur and pixelate can sometimes be undone; for passwords and keys, use Black box." : ""}`);
+      }
     }
 
     // ---- buttons ----
@@ -841,7 +873,8 @@ const msgs = [
     stage.addEventListener("pointerup", end);
     stage.addEventListener("pointercancel", () => (start = null));
     stage.addEventListener("click", (e) => {
-      if ((e as PointerEvent).pointerType !== "touch" || state !== "idle") return;
+      // a tap (touch never starts a drag here) captures the whole chat
+      if (state !== "idle" || start) return;
       if ((e.target as Element).closest("button")) return;
       selectAll();
     });

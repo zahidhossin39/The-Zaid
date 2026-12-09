@@ -18,8 +18,8 @@ export const RELEASES_URL = `${SOURCE_URL}/releases/latest`;
 export const ALL_RELEASES_URL = `${SOURCE_URL}/releases`;
 export const ISSUES_URL = `${SOURCE_URL}/issues`;
 export const LICENSE_URL = `${SOURCE_URL}/blob/main/LICENSE`;
-export const PRIVACY_URL = `${SOURCE_URL}/blob/main/CODE_SIGNING_POLICY.md#privacy-policy`;
-export const SECURITY_URL = `${SOURCE_URL}/blob/main/SECURITY.md`;
+// Not CODE_SIGNING_POLICY.md: it still claims SignPath signing, which was turned down.
+export const SECURITY_URL = `${SOURCE_URL}/blob/main/SECURITY.md#privacy--security-architecture`;
 export const INSTALL_SH = `https://raw.githubusercontent.com/${REPO}/main/install.sh`;
 export const CMD_CURL = `curl -fsSL ${INSTALL_SH} | sh`;
 export const CMD_BREW = "brew install --cask zahidhossin39/tap/skyshot";
@@ -31,7 +31,7 @@ const CACHE_KEY = "sky-release-v1";
 const CACHE_MS = 10 * 60 * 1000; // unauthenticated API: 60 requests/hour per IP
 const TIMEOUT_MS = 8000;
 /** show the download count only once it means something */
-export const DOWNLOADS_MIN = 250;
+export const DOWNLOADS_MIN = 1000;
 
 export type OS = "windows" | "mac" | "linux" | "android" | "ios";
 type Desktop = "windows" | "mac" | "linux";
@@ -292,6 +292,8 @@ function showDone(trigger: HTMLAnchorElement, os: Desktop) {
   slot.hidden = false;
   scope.classList.add("is-done");
   slot.querySelector(".skydone-x")?.addEventListener("click", () => hideDone(scope, trigger));
+  // keep the whole panel (Try again, Report a problem) on screen
+  requestAnimationFrame(() => slot.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
   if (!slot.dataset.told) {
     slot.dataset.told = "1";
     announce(scope, `Your download has started. Next steps for ${OS_LABEL[os]} are below the button.`);
@@ -314,6 +316,14 @@ function armDone(os: OS | null) {
     showDone(a, os);
   }));
   addEventListener("resize", () => $$<HTMLElement>("[data-sky-scope].is-done").forEach(unpinSection), { passive: true });
+}
+
+function armOtherDone() {
+  document.addEventListener("click", (e) => {
+    const a = (e.target as Element).closest?.<HTMLAnchorElement>("a[data-sky-file-os]");
+    if (!a || e.defaultPrevented) return;
+    showDone(a, a.dataset.skyFileOs as Desktop);
+  });
 }
 
 // ---- copy buttons (install commands, checksums) ----
@@ -347,17 +357,17 @@ function armCopy() {
 }
 
 // ---- other platforms under the button ----
-type Link = { label: string; href: string };
+type Link = { label: string; href: string; os?: Desktop };
 function fillOthers(os: OS | null, d: Pick) {
   const a = d.assets;
   const page = d.html_url;
   const win = pick.windows(a), mac = pick.mac(a), img = pick.linux(a), deb = pick.deb(a), rpm = pick.rpm(a);
   const L: Record<string, Link> = {
-    windows: { label: "Windows", href: win?.url ?? page },
-    mac: { label: "Mac (early)", href: mac?.url ?? page },
-    linux: { label: "Linux AppImage (early)", href: img?.url ?? page },
-    deb: { label: ".deb", href: deb?.url ?? page },
-    rpm: { label: ".rpm", href: rpm?.url ?? page },
+    windows: { label: "Windows", href: win?.url ?? page, os: win ? "windows" : undefined },
+    mac: { label: "Mac (early)", href: mac?.url ?? page, os: mac ? "mac" : undefined },
+    linux: { label: "Linux AppImage (early)", href: img?.url ?? page, os: img ? "linux" : undefined },
+    deb: { label: ".deb", href: deb?.url ?? page, os: deb ? "linux" : undefined },
+    rpm: { label: ".rpm", href: rpm?.url ?? page, os: rpm ? "linux" : undefined },
   };
   // the hero keeps its row short: the other two systems, then all files
   const hero: Link[] =
@@ -365,7 +375,8 @@ function fillOthers(os: OS | null, d: Pick) {
     : os === "mac" ? [L.windows, L.linux]
     : os === "linux" ? [...(deb ? [{ ...L.deb, label: "Debian / Ubuntu (.deb)" }] : []), ...(rpm ? [{ ...L.rpm, label: "Fedora / openSUSE (.rpm)" }] : []), L.windows, L.mac]
     : [L.windows, L.mac, L.linux];
-  const li = (o: Link) => `<li><a href="${esc(o.href)}">${esc(o.label)}</a></li>`;
+  // a file link gets the same "Your download has started" steps, for its own system
+  const li = (o: Link) => `<li><a href="${esc(o.href)}"${o.os ? ` download data-sky-file-os="${o.os}"` : ""}>${esc(o.label)}</a></li>`;
   const all = `<li><a href="${esc(page)}" target="_blank" rel="noopener noreferrer">All files</a></li>`;
   $$("[data-sky-others]").forEach((ul) => (ul.innerHTML = hero.map(li).join("") + all));
 
@@ -406,7 +417,7 @@ function fillSums(d: Pick) {
 function fillDownloads(n: number) {
   if (!(n >= DOWNLOADS_MIN)) return;
   $$("[data-sky-downloads]").forEach((el) => {
-    el.textContent = `${n.toLocaleString("en-US")} downloads so far, updates included.`;
+    el.textContent = `Downloaded ${n.toLocaleString("en-US")} times.`;
     el.hidden = false;
   });
 }
@@ -443,6 +454,7 @@ export async function initRelease(): Promise<ReleaseState> {
   }
 
   armDone(os);
+  armOtherDone();
   if (os === "windows" || os === "mac" || os === "linux") {
     setText("[data-sky-os-label]", `Download for ${OS_LABEL[os]}`);
     setText("[data-sky-meta]", INTERIM[os]);

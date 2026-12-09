@@ -87,7 +87,7 @@ const socials = [
         <nav aria-label={product.name}>
           <ul class="ft-app-links">
             {appLinks.map(([label, href]) => (
-              <li><a href={href} target="_blank" rel="noopener noreferrer" {...(label === product.releaseLink ? { [relAttr]: "" } : {})}>{label}</a></li>
+              <li><a href={href} {...(href.startsWith("#") ? {} : { target: "_blank", rel: "noopener noreferrer" })} {...(label === product.releaseLink ? { [relAttr]: "" } : {})}>{label}</a></li>
             ))}
           </ul>
         </nav>

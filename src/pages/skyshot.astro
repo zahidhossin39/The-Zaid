@@ -4,6 +4,7 @@ import Navbar from "../components/Navbar.astro";
 import Footer from "../components/Footer.astro";
 import SkyHero from "../components/sky/SkyHero.astro";
 import SkyRedact from "../components/sky/SkyRedact.astro";
+import SkyReal from "../components/sky/SkyReal.astro";
 import SkyAnnotate from "../components/sky/SkyAnnotate.astro";
 import SkyToolkit from "../components/sky/SkyToolkit.astro";
 import SkyRecord from "../components/sky/SkyRecord.astro";
@@ -11,7 +12,12 @@ import SkyGallery from "../components/sky/SkyGallery.astro";
 import SkyPrivate from "../components/sky/SkyPrivate.astro";
 import SkyKeys from "../components/sky/SkyKeys.astro";
 import SkyFinal from "../components/sky/SkyFinal.astro";
-import { ISSUES_URL, PRIVACY_URL, RELEASES_URL, SOURCE_URL, PAGE_URL } from "../scripts/sky-release";
+import { ISSUES_URL, SOURCE_URL, PAGE_URL } from "../scripts/sky-release";
+// The hero headline is set in Instrument Serif: declare and preload it here so it
+// is there for the first paint instead of swapping in mid-animation (the site's
+// late-fonts script loads the same files later; the browser reuses them).
+import serif400 from "@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2?url";
+import serif400i from "@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2?url";
 
 const ld = {
   "@context": "https://schema.org",
@@ -46,22 +52,26 @@ const product = {
   name: "Sky Shot",
   icon: "/skyshot/sky-icon-64.webp",
   note: "Free and open source under the MIT license. Made by me, Zaid Hossain, in my own time.",
+  // Release notes and Privacy stay on this page: the repo's CODE_SIGNING_POLICY.md and
+  // the release pages still carry an out-of-date code-signing line.
   links: [
-    ["Release notes", RELEASES_URL],
+    ["Release notes", "#whats-new"],
     ["Report a bug", ISSUES_URL],
-    ["Privacy", PRIVACY_URL],
+    ["Privacy", "#privacy"],
     ["Source", SOURCE_URL],
   ] as [string, string][],
-  releaseLink: "Release notes",
   credit: { text: "Name, UI and UX direction and the logo by", name: "Masum Khan", href: "https://themasum.com" },
 };
 ---
 <Base
   title="Sky Shot | Free screenshot app with Smart Redact and offline OCR, for Windows, Mac and Linux"
-  description="Capture an area, black out emails, card numbers and API keys in one click, copy the text in any screenshot, mark it up and send it on. Free and open source, with screen recording on Windows."
+  description="Capture an area and Smart Redact flags emails, card numbers and API keys for you to black out after a quick check. Copy the text in any screenshot, mark it up and send it on. Free and open source, with screen recording on Windows."
   ogImage="/og-skyshot.png"
   ogImageAlt="Sky Shot: capture it, hide what's private, do more. A free screenshot app for Windows, Mac and Linux."
 >
+  <link rel="preload" slot="head" href={serif400} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" slot="head" href={serif400i} as="font" type="font/woff2" crossorigin />
+  <style slot="head" set:html={`@font-face{font-family:"Instrument Serif";font-style:normal;font-weight:400;font-display:swap;src:url(${serif400}) format("woff2")}@font-face{font-family:"Instrument Serif";font-style:italic;font-weight:400;font-display:swap;src:url(${serif400i}) format("woff2")}`} />
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(ld)} />
   <a href="#main" class="skip-link">Skip to content</a>
   <div class="sky-progress" aria-hidden="true"><i></i></div>
@@ -69,14 +79,13 @@ const product = {
   <main id="main" tabindex="-1" class="sky">
     <SkyHero />
     <SkyRedact />
+    <SkyReal />
+    <SkyPrivate />
     <SkyAnnotate />
     <SkyToolkit />
     <SkyRecord />
     <SkyGallery />
-    <div class="sky-pair">
-      <SkyPrivate />
-      <SkyKeys />
-    </div>
+    <SkyKeys />
     <SkyFinal />
   </main>
   <Footer variant="app" product={product} />
@@ -110,22 +119,8 @@ const product = {
   }
   .sky { overflow-x: clip; }
   main.sky > section:not(.skyh) { padding: var(--sky-space) var(--sky-gutter); }
-  /* privacy and shortcuts share one row on wide screens */
-  .sky-pair {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
-    gap: clamp(2rem, 4vw, 3.5rem);
-    max-width: calc(var(--sky-max) + 2 * var(--sky-gutter));
-    margin: 0 auto;
-    padding: var(--sky-space) var(--sky-gutter);
-    content-visibility: auto;
-    contain-intrinsic-size: auto 800px;
-  }
-  .sky-pair > section { min-width: 0; }
-  .sky-pair .sky-h2 { font-size: clamp(2.2rem, 3.6vw, 3.2rem); }
-  @media (max-width: 1080px) {
-    .sky-pair { grid-template-columns: minmax(0, 1fr); gap: var(--sky-space); }
-  }
+  /* the real screenshots follow the demo closely */
+  main.sky > section.skyreal { padding-top: 0; }
   .sky ::selection { background: var(--sky-teal); color: #04161c; }
   .sky :focus-visible { outline-color: var(--sky-amber); }
   .sky-eyebrow {

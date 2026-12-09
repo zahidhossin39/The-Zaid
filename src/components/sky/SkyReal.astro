@@ -1,0 +1,46 @@
+---
+// The real app, right after the demo: two screenshots from the repo
+// (.github/assets), taken on version 0.4. The capture screen is cropped to the
+// selection and its toolbar. Labelled honestly as an earlier version.
+---
+
+<section class="skyreal" aria-labelledby="skyreal-title">
+  <div class="skyreal-inner">
+    <div class="skyreal-head">
+      <h2 class="skyreal-t" id="skyreal-title">The real thing</h2>
+      <p class="skyreal-n">Screenshots of the app itself, taken on version 0.4. The look has stayed close; there's more in the toolbar now.</p>
+    </div>
+    <div class="skyreal-shots">
+      <figure class="skyreal-fig skyreal-fig--wide">
+        <img src="/skyshot/sky-overlay-crop.webp" width="900" height="500" loading="lazy" decoding="async"
+          alt="The capture screen over a page of test text: a selected area labelled 720 × 380, and the toolbar under it with select, pen, arrow, box, highlighter, text, steps, colour, blur, pixelate, black box, smart redact, undo, Text, Copy and Save buttons." />
+        <figcaption>The capture screen: drag an area, and the tools sit right under it.</figcaption>
+      </figure>
+      <figure class="skyreal-fig">
+        <img src="/skyshot/sky-settings-light.webp" width="900" height="660" loading="lazy" decoding="async"
+          alt="Sky Shot Settings, Shortcuts page in light mode: Capture an area (Ctrl + PrtSc) and Grab text only, both marked Active, and a table of the keys in the capture screen." />
+        <figcaption>Settings: every shortcut, and whether it's active.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<style>
+  .skyreal-inner { max-width: var(--sky-max); margin: 0 auto; }
+  .skyreal-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 1.2rem; margin-bottom: 1.1rem; }
+  .skyreal-t { margin: 0; font-family: "Inter Tight", var(--font-sans); font-size: 1.15rem; font-weight: 700; letter-spacing: -0.015em; }
+  .skyreal-n { margin: 0; color: var(--color-muted); font-size: 0.9rem; }
+  .skyreal-shots { display: grid; grid-template-columns: minmax(0, 1.36fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+  .skyreal-fig { margin: 0; min-width: 0; }
+  .skyreal-fig img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 14px;
+    box-shadow: 0 0 0 1px rgba(196, 226, 235, 0.16), 0 30px 60px -34px rgba(0, 0, 0, 0.85);
+  }
+  .skyreal-fig figcaption { margin-top: 0.6rem; color: var(--color-muted); font-size: 0.86rem; }
+  @media (max-width: 760px) {
+    .skyreal-shots { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
