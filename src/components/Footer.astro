@@ -409,8 +409,16 @@ const socials = [
     const ctx = cv.getContext("2d")!;
     const CHARS = "0101010123456789";
     const FEATHER = 90; // px: width of the ring's soft edge
-    type Cell = { x: number; y: number; m: number; ch: string; t: number; show: boolean };
+    type Cell = { x: number; y: number; m: number; g: number; ch: string; t: number; show: boolean };
     let cells: Cell[] = [], w = 0, h = 0, dpr = 1, cs = 10, maxR = 1;
+    // Idle "pen": a short trail of digits that writes the name stroke by stroke,
+    // so the ASCII is hinted at before anyone hovers. The strokes come from the
+    // real glyphs: thinned to a one-pixel centre line, then walked in writing order.
+    const write = fixed && !still; // touch: the pen leaves the ASCII behind for good
+    let grid = new Map<number, Cell>(), cols = 0;
+    let px: number[] = [], py: number[] = [], brk: boolean[] = [];
+    const PEN_SECONDS = 3.4;
+    let pos = -1, wait = 0, inView = false, written = false;
     let font = "", fill = "", stroke = "", ink = "", ls = "0px", ws = "0px", baseY = 0;
     let pad = 0, r = 0, over = false, ox = 0, oy = 0, mx = -1e4, my = -1e4, raf = 0;
     const rnd = () => CHARS[(Math.random() * CHARS.length) | 0];
@@ -420,6 +428,116 @@ const socials = [
       (c as any).letterSpacing = ls; (c as any).wordSpacing = ws;
       c.fillStyle = fill; c.fillText(text.textContent!, w / 2, baseY);
       c.lineWidth = 1; c.strokeStyle = stroke; c.strokeText(text.textContent!, w / 2, baseY);
+    };
+
+    // Centre lines of the letters, in the order a hand would write them.
+    const strokes = (fs: number) => {
+      const k = Math.max(2, Math.round(fs / 60)); // px per skeleton pixel
+      const gw = Math.ceil(w / k), gh = Math.ceil(h / k);
+      const off = document.createElement("canvas");
+      off.width = gw; off.height = gh;
+      const o = off.getContext("2d", { willReadFrequently: true })!;
+      o.scale(1 / k, 1 / k);
+      const fillSave = fill; fill = "#fff"; drawName(o); fill = fillSave;
+      // a slightly bolder copy keeps the serif's hairlines connected
+      o.lineWidth = k * 1.5; o.strokeStyle = "#fff"; o.strokeText(text.textContent!, w / 2, baseY);
+      const d = o.getImageData(0, 0, gw, gh).data;
+      const on = new Uint8Array(gw * gh);
+      for (let i = 0; i < on.length; i++) on[i] = d[i * 4 + 3] > 110 ? 1 : 0;
+      // Zhang-Suen thinning
+      const nb = (i: number) => {
+        const x = i % gw, y = (i / gw) | 0;
+        const g = (dx: number, dy: number) => { const X = x + dx, Y = y + dy; return X < 0 || Y < 0 || X >= gw || Y >= gh ? 0 : on[Y * gw + X]; };
+        return [g(0, -1), g(1, -1), g(1, 0), g(1, 1), g(0, 1), g(-1, 1), g(-1, 0), g(-1, -1)];
+      };
+      for (let changed = true, pass = 0; changed && pass < 60; pass++) {
+        changed = false;
+        for (const step of [0, 1]) {
+          const del: number[] = [];
+          for (let i = 0; i < on.length; i++) {
+            if (!on[i]) continue;
+            const p = nb(i);
+            const b = p.reduce((s, v) => s + v, 0);
+            if (b < 2 || b > 6) continue;
+            let a = 0;
+            for (let j = 0; j < 8; j++) if (!p[j] && p[(j + 1) % 8]) a++;
+            if (a !== 1) continue;
+            if (step === 0 ? p[0] * p[2] * p[4] || p[2] * p[4] * p[6] : p[0] * p[2] * p[6] || p[0] * p[4] * p[6]) continue;
+            del.push(i);
+          }
+          for (const i of del) on[i] = 0;
+          if (del.length) changed = true;
+        }
+      }
+      const N8 = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
+      const nbrs = (i: number) => {
+        const x = i % gw, y = (i / gw) | 0, r: number[] = [];
+        for (const [dx, dy] of N8) { const X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < gw && Y < gh && on[Y * gw + X]) r.push(Y * gw + X); }
+        return r;
+      };
+      // connected pieces (a letter, the dot of an i), written left to right
+      const comp = new Int32Array(on.length).fill(-1);
+      const pieces: { minX: number; px: number[] }[] = [];
+      for (let i = 0; i < on.length; i++) {
+        if (!on[i] || comp[i] >= 0) continue;
+        const id = pieces.length, stack = [i], list: number[] = [];
+        comp[i] = id;
+        while (stack.length) { const j = stack.pop()!; list.push(j); for (const n of nbrs(j)) if (comp[n] < 0) { comp[n] = id; stack.push(n); } }
+        if (list.length < 4) continue; // specks
+        pieces.push({ minX: Math.min(...list.map((j) => j % gw)), px: list });
+      }
+      pieces.sort((a, b) => a.minX - b.minX);
+      px = []; py = []; brk = [];
+      const seen = new Uint8Array(on.length);
+      for (const pc of pieces) {
+        const left = new Set(pc.px);
+        const ends = () => [...left].filter((j) => nbrs(j).length === 1);
+        // pen down at the top-left end of the piece (a closed loop starts at its top)
+        const pick = (fromX: number, fromY: number) => {
+          const e = ends(), pool = e.length ? e : [...left];
+          let best = pool[0], bs = Infinity;
+          for (const j of pool) {
+            const x = j % gw, y = (j / gw) | 0;
+            const s = fromX < 0 ? x + y * 1.4 : Math.hypot(x - fromX, y - fromY);
+            if (s < bs) { bs = s; best = j; }
+          }
+          return best;
+        };
+        let cur = pick(-1, -1), dx = 1, dy = 0, first = true;
+        while (left.size) {
+          left.delete(cur); seen[cur] = 1;
+          const x = cur % gw, y = (cur / gw) | 0;
+          px.push(x * k + k / 2); py.push(y * k + k / 2); brk.push(first); first = false;
+          // keep going the way the stroke already runs
+          let next = -1, bestDot = -Infinity;
+          for (const n of nbrs(cur)) {
+            if (!left.has(n)) continue;
+            const nx = (n % gw) - x, ny = ((n / gw) | 0) - y;
+            const dot = (nx * dx + ny * dy) / Math.hypot(nx, ny);
+            if (dot > bestDot) { bestDot = dot; next = n; }
+          }
+          if (next >= 0) {
+            const nx = (next % gw) - x, ny = ((next / gw) | 0) - y, l = Math.hypot(nx, ny);
+            dx = dx * 0.5 + (nx / l) * 0.5; dy = dy * 0.5 + (ny / l) * 0.5;
+            cur = next;
+          } else if (left.size) {
+            cur = pick(x, y); first = true; // pen lifts to the nearest part not yet written
+          }
+        }
+      }
+      if (pos >= 0) pos = 0;
+    };
+
+    // light the cells around a point on the stroke
+    const light = (x: number, y: number) => {
+      const R = cs * 1.25, c0 = Math.floor((x - R) / cs), c1 = Math.floor((x + R) / cs);
+      const r0 = Math.floor((y - R) / cs), r1 = Math.floor((y + R) / cs);
+      for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+        const cell = grid.get(r * cols + c);
+        if (!cell || Math.hypot(cell.x + cs / 2 - x, cell.y + cs / 2 - y) > R) continue;
+        cell.g = 1;
+        if (write) cell.m = 1;
+      }
     };
 
     const layout = () => {
@@ -466,10 +584,14 @@ const socials = [
           for (let yy = y; yy < y + cs; yy += 2) for (let xx = x; xx < x + cs; xx += 2) { a += data[(yy * off.width + xx) * 4 + 3]; n++; }
           // any touched cell gets erased (no leftover letter edges); every cell the
           // (thickened) letter really covers gets a digit, so no strokes go missing
-          if (a / n > 4) cells.push({ x, y, m: 0, ch: rnd(), t: 0, show: a / n > 60 });
+          if (a / n > 4) cells.push({ x, y, m: 0, g: 0, ch: rnd(), t: 0, show: a / n > 60 });
         }
+      cols = Math.ceil(off.width / cs) + 1;
+      grid = new Map();
+      for (const c of cells) grid.set((c.y / cs) * cols + c.x / cs, c);
+      strokes(parseFloat(st.fontSize));
       maxR = Math.hypot(w, h) + FEATHER;
-      if (fixed) cells.forEach((c) => (c.m = 1));
+      if (fixed && (!write || written)) cells.forEach((c) => (c.m = 1));
       wrap.classList.add("live");
       draw();
       // rebuilt mid-hover (font landed, resize): let the new cells catch up to the ring
@@ -491,10 +613,12 @@ const socials = [
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillStyle = ink; ctx.shadowColor = ink;
       for (const c of cells) {
-        if (c.m <= 0.01 || !c.show) continue;
+        if ((c.m <= 0.01 && c.g <= 0.01) || !c.show) continue;
         const near = Math.max(0, 1 - Math.hypot(c.x - mx, c.y - my) / 160);
-        ctx.globalAlpha = c.m * (fixed ? 0.32 : 0.28 + 0.4 * near);
-        ctx.shadowBlur = near > 0.2 ? 10 * near : 0;
+        const pen = c.g * c.g; // bright at the pen tip, fading along the trail
+        ctx.globalAlpha = Math.min(1, Math.max(c.m * (fixed ? 0.32 : 0.28 + 0.4 * near), pen * 0.95));
+        const glow = Math.max(near > 0.2 ? near : 0, pen);
+        ctx.shadowBlur = glow > 0.2 ? 10 * glow : 0;
         ctx.fillText(c.ch, c.x + cs / 2, c.y + cs / 2 + 0.5);
       }
       ctx.globalAlpha = 1; ctx.shadowBlur = 0;
@@ -507,18 +631,41 @@ const socials = [
       const target = over ? maxR : 0;
       r += (target - r) * (1 - Math.exp(-dt * (over ? 3.2 : 4.5)));
       let busy = Math.abs(target - r) > 1;
+      // the pen writes the whole name in PEN_SECONDS; pen lifts are instant
+      if (pos >= 0 && px.length) {
+        busy = true;
+        if (over && !write) pos = -1; // hover takes over
+        else {
+          const from = Math.floor(pos);
+          pos += (px.length / PEN_SECONDS) * dt; // same pace on every screen size
+          const to = Math.min(px.length - 1, Math.floor(pos));
+          for (let i = from; i <= to; i++) light(px[i], py[i]);
+          if (pos >= px.length - 1) {
+            pos = -1; wait = 6;
+            // touch: the pen has written the name; fill in any cell it brushed past
+            if (write) { written = true; for (const c of cells) if (c.m < 1) { c.m = 1; c.g = Math.max(c.g, 0.35); } }
+          }
+        }
+      } else if ((!write || !written) && inView && !over && !still) {
+        wait -= dt; busy = true;
+        if (wait <= 0) pos = 0; // write it again every few seconds while in view
+      }
       for (const c of cells) {
-        const d = Math.hypot(c.x + cs / 2 - ox, c.y + cs / 2 - oy);
-        const goal = Math.min(1, Math.max(0, (r - d) / FEATHER));
-        c.m += (goal - c.m) * Math.min(1, dt * 14);
-        if (Math.abs(goal - c.m) > 0.003) busy = true;
+        if (c.g > 0.005) { c.g *= Math.exp(-dt * 2.6); busy = true; } else c.g = 0;
+        // the hover ring (mouse only; on touch the pen's ASCII stays written)
+        if (!write) {
+          const d = Math.hypot(c.x + cs / 2 - ox, c.y + cs / 2 - oy);
+          const goal = Math.min(1, Math.max(0, (r - d) / FEATHER));
+          c.m += (goal - c.m) * Math.min(1, dt * 14);
+          if (Math.abs(goal - c.m) > 0.003) busy = true;
+        }
         // scramble while turning, then flicker gently near the cursor
         c.t -= dt;
         const near = Math.hypot(c.x - mx, c.y - my) < 160;
-        if (c.t <= 0 && c.m > 0.01 && (c.m < 0.97 || near)) { c.ch = rnd(); c.t = c.m < 0.97 ? 0.05 : 0.12 + Math.random() * 0.3; }
+        if (c.t <= 0 && (c.m > 0.01 || c.g > 0.05) && (c.m < 0.97 || near || c.g > 0.05)) { c.ch = rnd(); c.t = c.m < 0.97 || c.g > 0.5 ? 0.05 : 0.12 + Math.random() * 0.3; }
       }
       draw();
-      if (busy || over) raf = requestAnimationFrame(tick);
+      if ((busy && (inView || over)) || over) raf = requestAnimationFrame(tick);
       else { raf = 0; last = 0; }
     };
     const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
@@ -533,6 +680,12 @@ const socials = [
     wrap.addEventListener("pointermove", (e) => { [mx, my] = local(e); });
     wrap.addEventListener("pointerleave", () => { over = false; mx = my = -1e4; kick(); });
     }
+
+    // the pen starts when the name scrolls into view (not under reduced motion)
+    if (!still) new IntersectionObserver(([e]) => {
+      inView = e.isIntersecting;
+      if (inView && pos < 0 && !written && !over) { wait = 0.5; kick(); }
+    }, { threshold: 0.6 }).observe(wrap);
 
     // the display font loads late (scripts/late-fonts.ts): rebuild when it lands,
     // or the cells stay sampled from the fallback font and miss the drawn name
