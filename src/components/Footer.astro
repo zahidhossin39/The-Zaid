@@ -409,16 +409,17 @@ const socials = [
     const ctx = cv.getContext("2d")!;
     const CHARS = "0101010123456789";
     const FEATHER = 90; // px: width of the ring's soft edge
-    type Cell = { x: number; y: number; m: number; g: number; ch: string; t: number; show: boolean };
+    // s: where along the pen's path (px) the pen first reaches this cell
+    type Cell = { x: number; y: number; m: number; g: number; s: number; ch: string; t: number; show: boolean };
     let cells: Cell[] = [], w = 0, h = 0, dpr = 1, cs = 10, maxR = 1;
     // Idle "pen": a short trail of digits that writes the name stroke by stroke,
     // so the ASCII is hinted at before anyone hovers. The strokes come from the
     // real glyphs: thinned to a one-pixel centre line, then walked in writing order.
     const write = fixed && !still; // touch: the pen leaves the ASCII behind for good
     let grid = new Map<number, Cell>(), cols = 0;
-    let px: number[] = [], py: number[] = [], brk: boolean[] = [];
-    const PEN_SECONDS = 3.4;
-    let pos = -1, wait = 0, inView = false, written = false;
+    const PEN_SECONDS = 4.8; // one pass over the whole name
+    // pos: the pen's place along its path in px (-1 = not writing); total: path length
+    let pos = -1, total = 0, wait = 0, inView = false, written = false;
     let font = "", fill = "", stroke = "", ink = "", ls = "0px", ws = "0px", baseY = 0;
     let pad = 0, r = 0, over = false, ox = 0, oy = 0, mx = -1e4, my = -1e4, raf = 0;
     const rnd = () => CHARS[(Math.random() * CHARS.length) | 0];
@@ -475,6 +476,22 @@ const socials = [
         for (const [dx, dy] of N8) { const X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < gw && Y < gh && on[Y * gw + X]) r.push(Y * gw + X); }
         return r;
       };
+      // trim short side branches (serif tips) so the pen never detours into them
+      const spur = Math.max(2, Math.round((fs * 0.1) / k));
+      for (let round = 0; round < 2; round++) {
+        for (let i = 0; i < on.length; i++) {
+          if (!on[i] || nbrs(i).length !== 1) continue;
+          const branch = [i];
+          let prev = -1, cur = i;
+          while (branch.length <= spur) {
+            const n = nbrs(cur).filter((j) => j !== prev && !branch.includes(j));
+            if (n.length !== 1 || nbrs(n[0]).length > 2) { if (n.length >= 1 && nbrs(n[0]).length > 2) prev = -2; break; }
+            prev = cur; cur = n[0]; branch.push(cur);
+          }
+          // only cut a branch that ends in a junction, never a whole stroke
+          if (prev === -2 && branch.length <= spur) for (const j of branch) on[j] = 0;
+        }
+      }
       // connected pieces (a letter, the dot of an i), written left to right
       const comp = new Int32Array(on.length).fill(-1);
       const pieces: { minX: number; px: number[] }[] = [];
@@ -487,8 +504,8 @@ const socials = [
         pieces.push({ minX: Math.min(...list.map((j) => j % gw)), px: list });
       }
       pieces.sort((a, b) => a.minX - b.minX);
-      px = []; py = []; brk = [];
-      const seen = new Uint8Array(on.length);
+      const segs: { x: number[]; y: number[] }[] = [];
+      let seg = { x: [] as number[], y: [] as number[] };
       for (const pc of pieces) {
         const left = new Set(pc.px);
         const ends = () => [...left].filter((j) => nbrs(j).length === 1);
@@ -503,11 +520,13 @@ const socials = [
           }
           return best;
         };
-        let cur = pick(-1, -1), dx = 1, dy = 0, first = true;
+        if (!left.size) continue;
+        let cur = pick(-1, -1), dx = 1, dy = 0;
+        seg = { x: [], y: [] }; segs.push(seg);
         while (left.size) {
-          left.delete(cur); seen[cur] = 1;
+          left.delete(cur);
           const x = cur % gw, y = (cur / gw) | 0;
-          px.push(x * k + k / 2); py.push(y * k + k / 2); brk.push(first); first = false;
+          seg.x.push(x * k + k / 2); seg.y.push(y * k + k / 2);
           // keep going the way the stroke already runs
           let next = -1, bestDot = -Infinity;
           for (const n of nbrs(cur)) {
@@ -521,24 +540,73 @@ const socials = [
             dx = dx * 0.5 + (nx / l) * 0.5; dy = dy * 0.5 + (ny / l) * 0.5;
             cur = next;
           } else if (left.size) {
-            cur = pick(x, y); first = true; // pen lifts to the nearest part not yet written
+            cur = pick(x, y); // pen lifts to the nearest part not yet written
+            seg = { x: [], y: [] }; segs.push(seg);
           }
         }
       }
+      // Smooth each stroke (the pixel path zigzags), resample it evenly, then note
+      // for every cell where along the path the pen first reaches it. A cell lights
+      // once, at that moment, and only fades after: no flicker on ground already covered.
+      for (const c of cells) c.s = Infinity;
+      const R = cs * 1.2, step = Math.max(1, k * 0.75);
+      let S = 0, lx = NaN, ly = NaN;
+      const reach = (x: number, y: number, at: number) => {
+        const c0 = Math.floor((x - R) / cs), c1 = Math.floor((x + R) / cs);
+        const r0 = Math.floor((y - R) / cs), r1 = Math.floor((y + R) / cs);
+        for (let rr = r0; rr <= r1; rr++) for (let cc = c0; cc <= c1; cc++) {
+          const cell = grid.get(rr * cols + cc);
+          if (cell && at < cell.s && Math.hypot(cell.x + cs / 2 - x, cell.y + cs / 2 - y) <= R) cell.s = at;
+        }
+      };
+      for (const sg of segs) {
+        if (sg.x.length < 3) continue; // a stray pixel or two
+        // two passes of a 5-point moving average, ends pinned
+        let xs = sg.x, ys = sg.y;
+        for (let pass = 0; pass < 2; pass++) {
+          const nx = xs.slice(), ny = ys.slice();
+          for (let i = 2; i < xs.length - 2; i++) {
+            nx[i] = (xs[i - 2] + xs[i - 1] + xs[i] + xs[i + 1] + xs[i + 2]) / 5;
+            ny[i] = (ys[i - 2] + ys[i - 1] + ys[i] + ys[i + 1] + ys[i + 2]) / 5;
+          }
+          xs = nx; ys = ny;
+        }
+        // skip a stroke the pen has already covered (a leftover sliver of a letter)
+        let fresh = 0;
+        for (let i = 0; i < xs.length; i++) {
+          const c = grid.get(Math.floor(ys[i] / cs) * cols + Math.floor(xs[i] / cs));
+          if (!c || c.s === Infinity) fresh++;
+        }
+        if (fresh < xs.length * 0.25) continue;
+        // a pen lift costs a little time, so the jump reads as a lift, not a teleport
+        if (!isNaN(lx)) S += Math.min(Math.hypot(xs[0] - lx, ys[0] - ly), cs * 4) * 0.5;
+        reach(xs[0], ys[0], S);
+        for (let i = 1; i < xs.length; i++) {
+          const seg = Math.hypot(xs[i] - xs[i - 1], ys[i] - ys[i - 1]), n = Math.max(1, Math.ceil(seg / step));
+          for (let j = 1; j <= n; j++) {
+            const t = j / n;
+            reach(xs[i - 1] + (xs[i] - xs[i - 1]) * t, ys[i - 1] + (ys[i] - ys[i - 1]) * t, S + seg * t);
+          }
+          S += seg;
+        }
+        lx = xs[xs.length - 1]; ly = ys[ys.length - 1];
+      }
+      // thick parts of a letter sit beyond the centre line's reach: they light just
+      // after the nearest cell the pen did reach, so the whole letter fills in
+      const reached = cells.filter((c) => c.s < Infinity);
+      for (const c of cells) {
+        if (c.s < Infinity) continue;
+        let best = Infinity, bd = Infinity;
+        for (const q of reached) {
+          const dd = Math.abs(q.x - c.x) + Math.abs(q.y - c.y);
+          if (dd < bd) { bd = dd; best = q.s; }
+        }
+        if (bd <= cs * 6) c.s = best + bd * 0.6;
+      }
+      total = S;
       if (pos >= 0) pos = 0;
     };
 
-    // light the cells around a point on the stroke
-    const light = (x: number, y: number) => {
-      const R = cs * 1.25, c0 = Math.floor((x - R) / cs), c1 = Math.floor((x + R) / cs);
-      const r0 = Math.floor((y - R) / cs), r1 = Math.floor((y + R) / cs);
-      for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
-        const cell = grid.get(r * cols + c);
-        if (!cell || Math.hypot(cell.x + cs / 2 - x, cell.y + cs / 2 - y) > R) continue;
-        cell.g = 1;
-        if (write) cell.m = 1;
-      }
-    };
 
     const layout = () => {
       const b = wrap.getBoundingClientRect();
@@ -584,7 +652,7 @@ const socials = [
           for (let yy = y; yy < y + cs; yy += 2) for (let xx = x; xx < x + cs; xx += 2) { a += data[(yy * off.width + xx) * 4 + 3]; n++; }
           // any touched cell gets erased (no leftover letter edges); every cell the
           // (thickened) letter really covers gets a digit, so no strokes go missing
-          if (a / n > 4) cells.push({ x, y, m: 0, g: 0, ch: rnd(), t: 0, show: a / n > 60 });
+          if (a / n > 4) cells.push({ x, y, m: 0, g: 0, s: Infinity, ch: rnd(), t: 0, show: a / n > 60 });
         }
       cols = Math.ceil(off.width / cs) + 1;
       grid = new Map();
@@ -631,19 +699,20 @@ const socials = [
       const target = over ? maxR : 0;
       r += (target - r) * (1 - Math.exp(-dt * (over ? 3.2 : 4.5)));
       let busy = Math.abs(target - r) > 1;
-      // the pen writes the whole name in PEN_SECONDS; pen lifts are instant
-      if (pos >= 0 && px.length) {
+      // the pen: its head moves along the path at an even pace; every cell's glow is
+      // read from how far behind the head it is (soft edge ahead, long fade behind)
+      const speed = total / PEN_SECONDS, TRAIL = speed * 0.42, LEAD = cs * 1.5;
+      let penOn = false;
+      if (pos >= 0 && total > 0) {
         busy = true;
         if (over && !write) pos = -1; // hover takes over
         else {
-          const from = Math.floor(pos);
-          pos += (px.length / PEN_SECONDS) * dt; // same pace on every screen size
-          const to = Math.min(px.length - 1, Math.floor(pos));
-          for (let i = from; i <= to; i++) light(px[i], py[i]);
-          if (pos >= px.length - 1) {
-            pos = -1; wait = 6;
+          pos += speed * dt;
+          penOn = true;
+          if (pos > total + TRAIL * 6) {
+            pos = -1; wait = 6; penOn = false;
             // touch: the pen has written the name; fill in any cell it brushed past
-            if (write) { written = true; for (const c of cells) if (c.m < 1) { c.m = 1; c.g = Math.max(c.g, 0.35); } }
+            if (write) { written = true; for (const c of cells) c.m = 1; }
           }
         }
       } else if ((!write || !written) && inView && !over && !still) {
@@ -651,7 +720,12 @@ const socials = [
         if (wait <= 0) pos = 0; // write it again every few seconds while in view
       }
       for (const c of cells) {
-        if (c.g > 0.005) { c.g *= Math.exp(-dt * 2.6); busy = true; } else c.g = 0;
+        if (penOn) {
+          const d = pos - c.s;
+          c.g = d < -LEAD ? 0 : d < 0 ? (1 + d / LEAD) ** 2 : Math.exp(-d / TRAIL);
+          if (c.g < 0.004) c.g = 0;
+          if (write && d >= 0) c.m = 1;
+        } else if (c.g > 0.004) { c.g *= Math.exp(-dt * 3); busy = true; } else c.g = 0;
         // the hover ring (mouse only; on touch the pen's ASCII stays written)
         if (!write) {
           const d = Math.hypot(c.x + cs / 2 - ox, c.y + cs / 2 - oy);
@@ -662,7 +736,8 @@ const socials = [
         // scramble while turning, then flicker gently near the cursor
         c.t -= dt;
         const near = Math.hypot(c.x - mx, c.y - my) < 160;
-        if (c.t <= 0 && (c.m > 0.01 || c.g > 0.05) && (c.m < 0.97 || near || c.g > 0.05)) { c.ch = rnd(); c.t = c.m < 0.97 || c.g > 0.5 ? 0.05 : 0.12 + Math.random() * 0.3; }
+        // digits change only at the pen tip; behind it they hold still while they fade
+        if (c.t <= 0 && ((c.m > 0.01 && (c.m < 0.97 || near)) || c.g > 0.55)) { c.ch = rnd(); c.t = c.g > 0.55 ? 0.08 : c.m < 0.97 ? 0.05 : 0.12 + Math.random() * 0.3; }
       }
       draw();
       if ((busy && (inView || over)) || over) raf = requestAnimationFrame(tick);
