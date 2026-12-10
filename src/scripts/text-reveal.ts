@@ -6,7 +6,7 @@
 import { whenNear } from "./near";
 
 // Keep in sync with the matching rule in global.css.
-export const HEADINGS = "main .h2, .band h2, .proc-head h2";
+export const HEADINGS = "main .h2, .band h2, .proc-head h2, main .sky-h2";
 
 if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
   const libs = () =>
