@@ -419,7 +419,8 @@ const socials = [
     let grid = new Map<number, Cell>(), cols = 0;
     const PEN_SECONDS = 4.8; // one pass over the whole name
     // pos: the pen's place along its path in px (-1 = not writing); total: path length
-    let pos = -1, total = 0, wait = 0, inView = false, written = false;
+    // queued: a pass is due (set each time the name scrolls into view; one pass per visit)
+    let pos = -1, total = 0, wait = 0, inView = false, written = false, queued = false;
     let font = "", fill = "", stroke = "", ink = "", ls = "0px", ws = "0px", baseY = 0;
     let pad = 0, r = 0, over = false, ox = 0, oy = 0, mx = -1e4, my = -1e4, raf = 0;
     const rnd = () => CHARS[(Math.random() * CHARS.length) | 0];
@@ -710,14 +711,14 @@ const socials = [
           pos += speed * dt;
           penOn = true;
           if (pos > total + TRAIL * 6) {
-            pos = -1; wait = 6; penOn = false;
+            pos = -1; penOn = false;
             // touch: the pen has written the name; fill in any cell it brushed past
             if (write) { written = true; for (const c of cells) c.m = 1; }
           }
         }
-      } else if ((!write || !written) && inView && !over && !still) {
+      } else if (queued && inView && !over) {
         wait -= dt; busy = true;
-        if (wait <= 0) pos = 0; // write it again every few seconds while in view
+        if (wait <= 0) { pos = 0; queued = false; } // one pass, then it rests until the next visit
       }
       for (const c of cells) {
         if (penOn) {
@@ -759,7 +760,9 @@ const socials = [
     // the pen starts when the name scrolls into view (not under reduced motion)
     if (!still) new IntersectionObserver(([e]) => {
       inView = e.isIntersecting;
-      if (inView && pos < 0 && !written && !over) { wait = 0.5; kick(); }
+      // each time the name comes into view it is written once (touch: only the first time,
+      // after which it stays as ASCII); leaving mid-pass starts it fresh next time
+      if (inView && !written) { pos = -1; queued = true; wait = 0.5; kick(); }
     }, { threshold: 0.6 }).observe(wrap);
 
     // the display font loads late (scripts/late-fonts.ts): rebuild when it lands,
