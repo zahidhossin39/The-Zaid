@@ -10,9 +10,9 @@
 // Reduced motion: the same steps, no sweep or fades.
 const msgs = [
   { who: "Maya Chen", init: "M", hue: 196, time: "10:02", parts: ["Invoices go to ", { kind: "email", t: "maya.chen@example.com" }, " from now on."] },
-  { who: "Sam Ortiz", init: "S", hue: 32, time: "10:04", parts: ["Prod box is ", { kind: "ip", t: "10.24.8.31" }, ". Key for the deploy script:"] },
+  { who: "Sam Ortiz", init: "S", hue: 32, time: "10:04", parts: ["Prod box is ", { kind: "ip", t: "10.24.8.31" }, ". Deploy key:"] },
   { who: "", init: "", hue: 32, time: "", code: true, parts: [{ kind: "key", t: "sk_live_7Hq2Xv9pLm4Rt8Wz3Kc1" }] },
-  { who: "Maya Chen", init: "M", hue: 196, time: "10:05", parts: ["Use the team card for the domain: ", { kind: "card", t: "4242 4242 4242 4242" }, ", exp 09/29."] },
+  { who: "Maya Chen", init: "M", hue: 196, time: "10:05", parts: ["Team card: ", { kind: "card", t: "4242 4242 4242 4242" }, ", exp 09/29."] },
   { who: "Priya Nair", init: "P", hue: 268, time: "10:07", parts: ["Call me if anything breaks: ", { kind: "phone", t: "+1 415 555 0132" }] },
   { who: "Sam Ortiz", init: "S", hue: 32, time: "10:08", parts: ["Thanks both. Shipping at 3."] },
 ] as const;
@@ -23,18 +23,14 @@ const msgs = [
     <div class="skyr-copy">
       <p class="sky-eyebrow">Try it here</p>
       <h2 class="sky-h2" id="skyr-title">Drag. Press S. <em>Private stays private.</em></h2>
-      <p class="sky-lead">
-        Smart Redact reads the text in your screenshot, on your own computer, and flags emails, phone numbers,
-        card numbers, IP addresses and API keys. You check each one, press Enter, and they're blacked out in the
-        pixels themselves.
-      </p>
-      <ol class="skyr-steps">
-        <li><span><span class="tf">Drag across the chat, or capture all of it.</span><span class="tc">Tap the chat to capture it.</span></span></li>
-        <li><span>Press <b>Smart redact</b> or <kbd>S</kbd>.</span></li>
-        <li><span>Click a box to keep it, then <b>Redact all</b> or <kbd>Enter</kbd>.</span></li>
-        <li><span>Press <b>Text</b> or <kbd>T</kbd> to copy what's left.</span></li>
+      <p class="sky-lead">It finds the private bits on your computer, and hides nothing until you say so.</p>
+      <!-- the steps follow the demo: the current one lights up, finished ones get a tick -->
+      <ol class="skyr-steps" data-skyr-steps>
+        <li data-step="1"><span class="tf">Drag an area</span><span class="tc">Tap the chat</span></li>
+        <li data-step="2">Smart redact <kbd>S</kbd></li>
+        <li data-step="3">Redact all <kbd>Enter</kbd></li>
+        <li data-step="4">Copy the text <kbd>T</kbd></li>
       </ol>
-      <p class="skyr-note">Nothing is hidden until you confirm. Hiding things on its own could remove something you meant to show.</p>
     </div>
 
     <div class="skyr-demo" data-skyr>
@@ -65,6 +61,7 @@ const msgs = [
         </div>
 
         <div class="skyr-dim" aria-hidden="true">
+          <span class="skyr-ghost"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.5L10 19z" /></svg></span>
           <span class="skyr-hint"><svg viewBox="0 0 24 24"><path d="M12 3v6M12 15v6M3 12h6M15 12h6" /></svg><span class="tf">Drag across the chat</span><span class="tc">Tap the chat to capture it</span></span>
         </div>
         <div class="skyr-sel" data-skyr-sel aria-hidden="true" style="left:4.5%;top:6%;width:91%;height:80%">
@@ -108,27 +105,23 @@ const msgs = [
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15" /></svg>
           <span data-skyr-all-label>Capture the whole chat</span>
         </button>
-        <p class="skyr-pill" data-skyr-pill hidden>Blur and pixelate can sometimes be undone. For passwords and keys, use Black box.</p>
-        <p class="skyr-nojs">A team chat, captured, with five details blacked out: an email address, an IP address, an API key, a card number and a phone number.</p>
+        <p class="skyr-pill" data-skyr-pill hidden>Blur can sometimes be undone. Use Black box for secrets.</p>
+        <p class="skyr-nojs">Five details found and blacked out.</p>
       </div>
 
       <div class="skyr-ocr" data-skyr-ocr hidden>
         <div class="skyr-ocr-head">
-          <p class="skyr-ocr-t" id="skyr-ocr-t">Text, read on this computer</p>
+          <p class="skyr-ocr-t" id="skyr-ocr-t">Read on this computer</p>
           <button type="button" class="skyr-tool skyr-tool--main" data-skyr-act="copy"><span data-skyr-copy-label>Copy all</span></button>
           <button type="button" class="skyr-tool skyr-tool--icon" data-skyr-act="close-text" aria-label="Close the text panel">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
           </button>
         </div>
         <textarea class="skyr-ocr-out" data-skyr-out readonly rows="5" aria-labelledby="skyr-ocr-t"></textarea>
-        <p class="skyr-ocr-tip">You can also select words on the image itself and press <kbd>Ctrl</kbd> <kbd>C</kbd>.</p>
+        <p class="skyr-ocr-tip">Or select words on the image.</p>
       </div>
 
-      <p class="sr-only" data-skyr-describe>
-        The demo shows a team chat with three people. It contains an email address, an IP address, an API key,
-        a card number and a phone number. Use Capture the whole chat, then Smart redact, then Redact all; the
-        results are read out here.
-      </p>
+      <p class="sr-only" data-skyr-describe>A team chat with five private details. Capture it, then use Smart redact and Redact all.</p>
       <p class="sr-only" aria-live="polite" data-skyr-live></p>
     </div>
   </div>
@@ -147,24 +140,51 @@ const msgs = [
   /* the touch wording replaces the mouse wording on touch screens */
   .tc { display: none; }
   @media (pointer: coarse) { .tf { display: none; } .tc { display: inline; } }
-  .skyr-steps { counter-reset: s; display: grid; gap: 0.55rem; margin: 1.6rem 0 0; padding: 0; list-style: none; }
-  .skyr-steps li { counter-increment: s; display: flex; gap: 0.75rem; align-items: baseline; color: var(--color-text); font-size: 0.98rem; line-height: 1.5; }
+  .skyr-steps { counter-reset: s; position: relative; display: grid; gap: 0.3rem; margin: 1.6rem 0 0; padding: 0; list-style: none; }
+  /* the rail between the numbers, filled up to the current step */
+  .skyr-steps::before, .skyr-steps::after { content: ""; position: absolute; left: calc(0.85rem - 1px); top: 1.1rem; bottom: 1.1rem; width: 2px; border-radius: 2px; background: var(--sky-line); }
+  .skyr-steps::after { background: linear-gradient(180deg, var(--sky-teal), var(--sky-amber)); transform-origin: top; transform: scaleY(var(--fill, 0)); transition: transform 0.5s cubic-bezier(.2, .8, .2, 1); }
+  .skyr-steps li {
+    counter-increment: s;
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+    min-height: 2.2rem;
+    color: var(--color-muted);
+    font-size: 1rem;
+    transition: color 0.3s ease;
+  }
   .skyr-steps li::before {
     content: counter(s);
+    position: relative;
+    z-index: 1;
     flex: none;
     display: grid;
     place-items: center;
-    width: 1.5rem;
-    height: 1.5rem;
+    width: 1.7rem;
+    height: 1.7rem;
+    margin-right: 0.15rem;
     border-radius: 50%;
     border: 1px solid rgba(255, 181, 60, 0.55);
+    background: var(--sky-bg);
     color: var(--sky-amber);
     font-family: var(--font-mono);
-    font-size: 0.72rem;
-    transform: translateY(-0.1rem);
+    font-size: 0.74rem;
+    transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
   }
-  .skyr-steps b { font-weight: 600; }
-  .skyr-note { margin: 1.3rem 0 0; max-width: 30rem; color: var(--color-muted); font-size: 0.88rem; line-height: 1.55; }
+  .skyr-steps kbd { font-size: 0.72rem; }
+  @media (pointer: coarse) { .skyr-steps kbd { display: none; } }
+  /* without JS (or before the demo wakes), every step reads at full strength */
+  :global(html:not(.js)) .skyr-steps li, .skyr-steps:not(.is-live) li { color: var(--color-text); }
+  .skyr-steps li[aria-current="step"] { color: var(--color-text); }
+  .skyr-steps li[aria-current="step"]::before { background: var(--sky-amber); border-color: var(--sky-amber); color: #1b1104; box-shadow: 0 0 0 5px rgba(255, 181, 60, 0.16); }
+  .skyr-steps li.is-done { color: var(--color-text); }
+  /* a finished step: a tick on a solid disc, so the rail never shows through */
+  .skyr-steps li.is-done::before {
+    content: "";
+    border-color: rgba(130, 211, 227, 0.7);
+    background: #0f2a33 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2382d3e3' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 0.8rem no-repeat;
+  }
 
   /* ---- the stage: a desktop with the chat app on it ---- */
   .skyr-demo { position: relative; min-width: 0; }
@@ -281,6 +301,20 @@ const msgs = [
   .skyr-hint svg { width: 1rem; height: 1rem; fill: none; stroke: var(--sky-teal); stroke-width: 2; stroke-linecap: round; }
   [data-state]:not([data-state="idle"]) .skyr-dim { background: transparent; }
   [data-state]:not([data-state="idle"]) .skyr-hint { opacity: 0; }
+  /* once, when the demo comes into view: a ghost selection shows the drag */
+  .skyr-ghost { position: absolute; left: 12%; top: 15%; width: 0; height: 0; border: 1.5px dashed var(--sky-teal); border-radius: 2px; opacity: 0; }
+  .skyr-ghost svg { position: absolute; right: -13px; bottom: -17px; width: 18px; height: 18px; fill: #fff; stroke: #0b1a22; stroke-width: 1.4; stroke-linejoin: round; }
+  .skyr-stage.is-hint .skyr-ghost { animation: skyr-ghost 2.2s cubic-bezier(.55, 0, .25, 1) 0.2s both; }
+  .skyr-stage.is-hint .skyr-hint { animation: skyr-nudge 0.6s ease 2.3s both; }
+  [data-state]:not([data-state="idle"]) .skyr-ghost { display: none; }
+  @keyframes skyr-ghost {
+    0% { opacity: 0; width: 0; height: 0; }
+    12% { opacity: 1; width: 0; height: 0; }
+    62% { opacity: 1; width: 64%; height: 48%; }
+    82% { opacity: 1; width: 64%; height: 48%; }
+    100% { opacity: 0; width: 64%; height: 48%; }
+  }
+  @keyframes skyr-nudge { 40% { transform: translateY(-4px); box-shadow: 0 0 0 1px var(--sky-teal), 0 0 24px -4px rgba(130, 211, 227, 0.6); } }
 
   .skyr-sel {
     position: absolute;
@@ -538,7 +572,21 @@ const msgs = [
     let flagged: { tok: HTMLElement; keep: boolean; btn: HTMLButtonElement }[] = [];
 
     const say = (m: string) => { live.textContent = ""; requestAnimationFrame(() => (live.textContent = m)); };
-    const setState = (s: State) => { state = s; root.dataset.state = s; };
+    // the numbered steps beside the demo follow along
+    const stepsEl = document.querySelector<HTMLElement>("[data-skyr-steps]");
+    const steps = stepsEl ? [...stepsEl.querySelectorAll<HTMLElement>("li")] : [];
+    stepsEl?.classList.add("is-live");
+    let applied = false;
+    const syncSteps = () => {
+      const cur = state === "idle" ? 1 : state === "review" ? 3 : state === "text" ? 5 : applied ? 4 : 2;
+      steps.forEach((li, i) => {
+        li.classList.toggle("is-done", i + 1 < cur);
+        if (i + 1 === cur) li.setAttribute("aria-current", "step");
+        else li.removeAttribute("aria-current");
+      });
+      stepsEl?.style.setProperty("--fill", String(Math.min(1, (cur - 1) / 3)));
+    };
+    const setState = (s: State) => { state = s; root.dataset.state = s; syncSteps(); };
     const sr = () => stage.getBoundingClientRect();
     const selRect = () => { const r = sr(); return { x: frac.x * r.width, y: frac.y * r.height, w: frac.w * r.width, h: frac.h * r.height }; };
     const list = (items: string[]) => items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
@@ -677,6 +725,7 @@ const msgs = [
       const hide = flagged.filter((f) => !f.keep);
       hide.forEach((f, i) => setTimeout(() => f.tok.classList.add(`is-${style}`), still ? 0 : i * 90));
       const kept = flagged.length - hide.length;
+      if (hide.length) applied = true;
       clearFlags();
       setState("selected");
       review.hidden = true;
@@ -774,6 +823,7 @@ const msgs = [
       ocr.hidden = true;
       bar.hidden = true;
       review.hidden = true;
+      applied = false;
       setState("idle");
       say(matchMedia("(pointer: coarse)").matches ? "Started over. Tap the chat to capture it." : "Started over. Drag across the chat, or use Capture the whole chat.");
       allBtn.focus({ preventScroll: true });
@@ -880,5 +930,16 @@ const msgs = [
     });
 
     new ResizeObserver(() => { if (state !== "idle") drawSel(); }).observe(stage);
+
+    // once, when the demo is well in view and untouched: a ghost selection shows the drag
+    if (!still) {
+      const io = new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        if (state === "idle") stage.classList.add("is-hint");
+      }, { threshold: 0.6 });
+      io.observe(stage);
+      stage.addEventListener("pointerdown", () => stage.classList.remove("is-hint"));
+    }
   });
 </script>

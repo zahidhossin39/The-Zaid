@@ -52,7 +52,7 @@ const lines = Array.from({ length: 22 }, (_, i) => ({ w: 40 + ((i * 37) % 50), h
   <div class="skyt-inner">
     <header class="skyt-head">
       <p class="sky-eyebrow">Also in the box</p>
-      <h2 class="sky-h2" id="skyt-title">Small tools for <em>everything after the shot.</em></h2>
+      <h2 class="sky-h2" id="skyt-title">Small tools for <em>after the shot.</em></h2>
     </header>
 
     <div class="skyt-grid">
@@ -82,7 +82,7 @@ const lines = Array.from({ length: 22 }, (_, i) => ({ w: 40 + ((i * 37) % 50), h
         </div>
         <div class="skyt-text">
           <h3 class="skyt-h" id="skyt-scroll-t"><kbd aria-hidden="true">L</kbd> Scrolling capture</h3>
-          <p>It scrolls a long page, chat or document for you and stitches one tall image. A sticky bar, like a chat's message box, appears once at the end, not on every frame. <kbd>Esc</kbd> stops it early.</p>
+          <p>Scrolls a long page for you and stitches one tall image.</p>
           <p class="skyt-os"><span class="sky-tag">Windows</span> <span class="sky-tag">Mac</span> <span class="sky-tag">Linux on X11</span></p>
         </div>
       </article>
@@ -106,7 +106,7 @@ const lines = Array.from({ length: 22 }, (_, i) => ({ w: 40 + ((i * 37) % 50), h
         </div>
         <div class="skyt-text">
           <h3 class="skyt-h" id="skyt-shelf-t"><kbd aria-hidden="true">F</kbd> Pinning shelf</h3>
-          <p>With Pinning on, each shot also waits on a small shelf at the screen's edge. Drag one into a chat, an email or a doc; once dropped, it leaves the shelf.</p>
+          <p>Shots wait at the screen's edge. Drag one into any app.</p>
         </div>
       </article>
 
@@ -131,8 +131,8 @@ const lines = Array.from({ length: 22 }, (_, i) => ({ w: 40 + ((i * 37) % 50), h
           </div>
         </div>
         <div class="skyt-text">
-          <h3 class="skyt-h" id="skyt-color-t"><kbd aria-hidden="true">I</kbd> Colour picker and loupe</h3>
-          <p>Click any pixel to copy its colour as HEX, RGB, HSL or OKLCH. Pick two and it shows their WCAG contrast. <kbd>Z</kbd> brings up an 8x loupe for exact edges.</p>
+          <h3 class="skyt-h" id="skyt-color-t"><kbd aria-hidden="true">I</kbd> Colour picker</h3>
+          <p>Copy any pixel's colour, and check the contrast of two.</p>
         </div>
       </article>
 
@@ -143,21 +143,19 @@ const lines = Array.from({ length: 22 }, (_, i) => ({ w: 40 + ((i * 37) % 50), h
           <div class="tg-clip"><span class="tg-ic"></span>Order #48213 ships Tuesday</div>
         </div>
         <div class="skyt-text">
-          <h3 class="skyt-h" id="skyt-text-t">Grab text, skip the picture</h3>
-          <p>Press the text key, drag, and the words go straight to your clipboard, read on your computer (Windows OCR, Apple Vision, or ocrs on Linux).</p>
-          <p class="skyt-sub">Handwriting? <b>Re-read with AI</b> uses your own Claude or Gemini key and sends only that image, only when you press it.</p>
+          <h3 class="skyt-h" id="skyt-text-t">Grab text only</h3>
+          <p>Drag over words and they land on your clipboard. Read offline.</p>
         </div>
       </article>
 
       <!-- little things -->
       <article class="skyt-card skyt-card--small" aria-labelledby="skyt-small-t">
-        <h3 class="skyt-h" id="skyt-small-t">And the little things</h3>
+        <h3 class="skyt-h" id="skyt-small-t">Also</h3>
         <ul class="skyt-list">
-          <li><b>Double-tap Right Ctrl</b> to capture (Right Cmd on a Mac; off until you turn it on; not on Wayland)</li>
-          <li>Made for several screens and mixed scaling (125%, 150%), though not all of it is hand-tested yet</li>
-          <li>Click a window to capture just that window (Windows and Mac)</li>
+          <li>Double-tap a key to capture</li>
+          <li>Window capture <span class="sky-tag">Windows, Mac</span></li>
+          <li>Zoom loupe</li>
           <li>Light and dark</li>
-          <li>Updates itself on Windows, Mac and the AppImage, after checking the signature (the .deb and .rpm update with the install command)</li>
         </ul>
       </article>
     </div>
@@ -189,7 +187,7 @@ const lines = Array.from({ length: 22 }, (_, i) => ({ w: 40 + ((i * 37) % 50), h
   .skyt-card--shelf, .skyt-card--color, .skyt-card--text { grid-column: span 3; }
   .skyt-card--small { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 0.6rem 1.6rem; padding: 0.9rem 1.3rem; }
   .skyt-card--small .skyt-h { flex: none; font-size: 0.95rem; }
-  .skyt-card--small .skyt-list { display: flex; flex-wrap: wrap; gap: 0.4rem 1.6rem; margin: 0; }
+  .skyt-card--small .skyt-list { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; }
   .skyt-card--shelf, .skyt-card--color, .skyt-card--text { flex-direction: row; align-items: center; }
   .skyt-card--shelf .skyt-vis, .skyt-card--color .skyt-vis, .skyt-card--text .skyt-vis { flex: 0 0 44%; }
   .skyt-list b { color: var(--color-text); font-weight: 600; }
@@ -313,8 +311,8 @@ const lines = Array.from({ length: 22 }, (_, i) => ({ w: 40 + ((i * 37) % 50), h
 
   /* ---- little things ---- */
   .skyt-list { display: grid; gap: 0.45rem; margin: 0.8rem 0 0; padding: 0; list-style: none; }
-  .skyt-list li { position: relative; padding-left: 1.3rem; color: var(--color-muted); font-size: 0.88rem; line-height: 1.45; }
-  .skyt-list li::before { content: ""; position: absolute; left: 0; top: 0.5em; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: linear-gradient(135deg, var(--sky-teal), var(--sky-amber)); }
+  .skyt-list li { position: relative; display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.3rem 0.8rem 0.3rem 1.55rem; border-radius: 999px; border: 1px solid var(--sky-line); color: var(--color-text); font-size: 0.86rem; line-height: 1.45; }
+  .skyt-list li::before { content: ""; position: absolute; left: 0.7rem; top: 50%; width: 0.45rem; height: 0.45rem; margin-top: -0.225rem; border-radius: 50%; background: linear-gradient(135deg, var(--sky-teal), var(--sky-amber)); }
 
   @media (max-width: 1080px) {
     .skyt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

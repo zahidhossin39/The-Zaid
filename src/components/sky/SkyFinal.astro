@@ -10,11 +10,9 @@ import { ALL_RELEASES_URL, CMD_BREW, CMD_CURL, INSTALL_SH, ISSUES_URL, LICENSE_U
 const chevron = "M6 9l6 6 6-6";
 // one line per version, from the git tag messages (v1.1.0 to v1.5.0)
 const ups = [
-  { v: "1.5.0", date: "2026-12-08", when: "Dec 8, 2026", text: "<strong>Screen recording on Linux</strong>, a first test build: X11 and Wayland, hardware encoding, three audio tracks, pause." },
-  { v: "1.4.0", date: "2026-12-07", when: "Dec 7, 2026", text: "Recording leaves your screen clear: a dot on the tray icon, and Ctrl+Alt+P to pause." },
-  { v: "1.3.0", date: "2026-12-06", when: "Dec 6, 2026", text: "<strong>Screen recording on Windows</strong>, and a Gallery for your shots and videos." },
-  { v: "1.2.x", date: "2026-12-04", when: "Dec 4 to 6", text: "Double-tap one key to capture, scrolling capture that keeps going, a quiet start at sign-in, Wayland and security fixes." },
-  { v: "1.1.x", date: "2026-11-30", when: "Nov 30 to Dec 2", text: "A colour picker (I), Mac shortcuts that work (Option+S and Option+T), PrtSc alone on Windows, and shortcuts on Linux Wayland." },
+  { v: "1.5.0", date: "2026-12-08", when: "Dec 8", text: "<strong>Screen recording on Linux</strong>, a test build." },
+  { v: "1.4.0", date: "2026-12-07", when: "Dec 7", text: "Recording keeps your screen clear. Ctrl+Alt+P pauses." },
+  { v: "1.3.0", date: "2026-12-06", when: "Dec 6", text: "<strong>Screen recording on Windows</strong>, and a Gallery." },
 ];
 ---
 
@@ -27,13 +25,13 @@ const ups = [
       <span class="skyx-line skyx-line--em">minus the secrets.</span>
     </h2>
     <p class="skyx-lead">
-      Free to download, free to keep. <span class="skyx-nowrap">No sign-up.</span>{" "}<span class="skyx-count" data-sky-downloads hidden></span>
+      Free. <span class="skyx-nowrap">No sign-up.</span>{" "}<span class="skyx-count" data-sky-downloads hidden></span>
     </p>
     <div class="skyx-cta"><SkyDownload size="xl" /></div>
 
     <div class="skyx-panel">
       <section class="skyx-block" id="install" aria-labelledby="skyx-install-t">
-        <h3 class="skyx-h" id="skyx-install-t">Before you install</h3>
+        <h3 class="skyx-h" id="skyx-install-t">Install notes</h3>
         <div class="skyx-os">
           <details class="skyx-os-row skyx-os--windows" id="install-windows">
             <summary>
@@ -42,9 +40,9 @@ const ups = [
               <svg class="skyx-chev" viewBox="0 0 24 24" aria-hidden="true"><path d={chevron} /></svg>
             </summary>
             <ul>
-              <li><strong>Not code-signed yet, so Windows may warn you.</strong> Choose More info, then Run anyway. Free signing for open-source projects needs a better-known project first, so for now it's unsigned.</li>
-              <li>A few antivirus apps are wary of unsigned screen-capture tools. If yours holds it back, <a href={ISSUES_URL} target="_blank" rel="noopener noreferrer">tell me on GitHub</a>.</li>
-              <li>After that, it updates itself from Settings, and checks each update's signature before installing it.</li>
+              <li><strong>Unsigned for now, so Windows may warn you.</strong> Choose More info, then Run anyway.</li>
+              <li>Antivirus holding it back? <a href={ISSUES_URL} target="_blank" rel="noopener noreferrer">Tell me on GitHub</a>.</li>
+              <li>Updates itself, and checks each update's signature.</li>
               <li class="skyx-sum" data-sky-sum="windows" hidden></li>
             </ul>
           </details>
@@ -55,8 +53,7 @@ const ups = [
               <svg class="skyx-chev" viewBox="0 0 24 24" aria-hidden="true"><path d={chevron} /></svg>
             </summary>
             <ul>
-              <li><strong>Early: not much tested on a real Mac yet.</strong> If something looks off, <a href={ISSUES_URL} target="_blank" rel="noopener noreferrer">tell me on GitHub</a>.</li>
-              <li><strong>Not notarized by Apple yet.</strong> If you open the .dmg, macOS blocks it once: open System Settings › Privacy &amp; Security and choose Open Anyway. Installing from a terminal skips this:</li>
+              <li><strong>Not notarized yet.</strong> macOS blocks it once: Privacy &amp; Security, then Open Anyway. A terminal install skips this:</li>
               <li class="skyx-cmd" data-sky-copy-scope>
                 <span class="skyx-cmd-k">Homebrew</span>
                 <code>{CMD_BREW}</code>
@@ -64,34 +61,34 @@ const ups = [
                 <span class="sr-only" role="status" data-sky-copy-status></span>
               </li>
               <li class="skyx-cmd" data-sky-copy-scope>
-                <span class="skyx-cmd-k">Or the install script</span>
+                <span class="skyx-cmd-k">Or the script</span>
                 <code>{CMD_CURL}</code>
                 <button type="button" class="skyx-copy" data-sky-copy={CMD_CURL} aria-label="Copy the install script command for Mac"><span data-sky-copy-label>Copy</span></button>
                 <span class="sr-only" role="status" data-sky-copy-status></span>
               </li>
 
-              <li>Your first capture asks for <strong>Screen Recording</strong> permission, and scrolling capture for Accessibility. Because the app isn't signed, macOS asks again after each update.</li>
+              <li>Allow <strong>Screen Recording</strong> on first capture. It asks again after each update.</li>
+              <li>Early and lightly tested. Something off? <a href={ISSUES_URL} target="_blank" rel="noopener noreferrer">Tell me on GitHub</a>.</li>
               <li class="skyx-sum" data-sky-sum="mac" hidden></li>
             </ul>
           </details>
           <details class="skyx-os-row skyx-os--linux" id="install-linux">
             <summary>
               <span class="skyx-os-name">Linux</span>
-              <span class="skyx-os-hint">Early · x86_64, Ubuntu 22.04 or Debian 12 and newer</span>
+              <span class="skyx-os-hint">Early · x86_64, Ubuntu 22.04+ or Debian 12+</span>
               <svg class="skyx-chev" viewBox="0 0 24 24" aria-hidden="true"><path d={chevron} /></svg>
             </summary>
             <ul>
-              <li><strong>Early: not much tested on real Linux desktops yet.</strong> If something looks off, <a href={ISSUES_URL} target="_blank" rel="noopener noreferrer">tell me on GitHub</a>.</li>
-              <li>The command is <code>skyshot</code>. On Wayland, your desktop asks once to confirm the shortcuts; where it can't, bind a key to <code>skyshot --capture</code>.</li>
-              <li>GNOME asks once for screenshot permission, and its tray icon needs the AppIndicator extension. Scrolling capture needs X11, and window snap isn't on Linux yet.</li>
-              <li>One command picks the .deb on Debian, Ubuntu, Mint and Pop!_OS, the .rpm on Fedora and openSUSE, and the AppImage everywhere else (<a href={INSTALL_SH} target="_blank" rel="noopener noreferrer">read the script</a>):</li>
+              <li>One command picks the .deb, .rpm or AppImage for you (<a href={INSTALL_SH} target="_blank" rel="noopener noreferrer">read the script</a>):</li>
               <li class="skyx-cmd" data-sky-copy-scope>
                 <span class="skyx-cmd-k">Install script</span>
                 <code>{CMD_CURL}</code>
                 <button type="button" class="skyx-copy" data-sky-copy={CMD_CURL} aria-label="Copy the install script command for Linux"><span data-sky-copy-label>Copy</span></button>
                 <span class="sr-only" role="status" data-sky-copy-status></span>
               </li>
-              <li>Or pick a file: <a href={ALL_RELEASES_URL} data-sky-file="linux">AppImage <span data-sky-file-size></span></a> (updates itself), <a href={ALL_RELEASES_URL} data-sky-file="deb">.deb <span data-sky-file-size></span></a>, <a href={ALL_RELEASES_URL} data-sky-file="rpm">.rpm <span data-sky-file-size></span></a>. For the .deb or .rpm, run the install script again to update.</li>
+              <li>Or a file: <a href={ALL_RELEASES_URL} data-sky-file="linux">AppImage <span data-sky-file-size></span></a>, <a href={ALL_RELEASES_URL} data-sky-file="deb">.deb <span data-sky-file-size></span></a>, <a href={ALL_RELEASES_URL} data-sky-file="rpm">.rpm <span data-sky-file-size></span></a>.</li>
+              <li>Wayland: confirm the keys once. Scrolling capture needs X11. GNOME's tray needs AppIndicator.</li>
+              <li>Early and lightly tested. Something off? <a href={ISSUES_URL} target="_blank" rel="noopener noreferrer">Tell me on GitHub</a>.</li>
               <li class="skyx-sum" data-sky-sum="linux" hidden></li>
             </ul>
           </details>
@@ -113,8 +110,8 @@ const ups = [
     </div>
 
     <p class="skyx-open">
-      Built in the open: <a href={LICENSE_URL} target="_blank" rel="noopener noreferrer">MIT license</a>, every line{" "}
-      <a href={SOURCE_URL} target="_blank" rel="noopener noreferrer">on GitHub</a>.{" "}<span class="skyx-open-rel"><span data-sky-version>v1.5.0</span> released <time data-sky-date datetime="2026-12-08">Dec 8, 2026</time>.</span>
+      <a href={LICENSE_URL} target="_blank" rel="noopener noreferrer">MIT license</a> ·{" "}
+      <a href={SOURCE_URL} target="_blank" rel="noopener noreferrer">Source on GitHub</a> ·{" "}<span class="skyx-open-rel"><span data-sky-version>v1.5.0</span>, <time data-sky-date datetime="2026-12-08">Dec 8, 2026</time></span>
     </p>
   </div>
 </section>
@@ -144,6 +141,11 @@ const ups = [
     text-wrap: balance;
   }
   .skyx-line { display: block; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .skyx-line { transition: opacity 0.9s ease, transform 1.1s cubic-bezier(.16, 1, .3, 1); }
+    :global(html.js) .skyx-line--em { transition-delay: 0.12s; }
+    :global(html.js) .skyx:not(.is-in) .skyx-line { opacity: 0; transform: translateY(40%); }
+  }
   .skyx-line--em {
     font-style: italic;
     background: linear-gradient(100deg, #9ee3ef 0%, #ffe0a6 45%, var(--sky-amber) 75%, #f6935a 100%);
@@ -227,6 +229,12 @@ const ups = [
   .skyx-chev { flex: none; width: 1.1rem; height: 1.1rem; fill: none; stroke: var(--color-muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.25s ease; }
   .skyx-os-row summary:hover .skyx-os-name, .skyx-os-row[open] .skyx-os-name { color: var(--sky-amber); }
   .skyx-os-row[open] .skyx-chev { transform: rotate(180deg); }
+  /* the notes slide open where the browser can animate a disclosure; elsewhere they just open */
+  @media (prefers-reduced-motion: no-preference) {
+    .skyx-os-row { interpolate-size: allow-keywords; }
+    .skyx-os-row::details-content { block-size: 0; overflow: clip; transition: block-size 0.35s cubic-bezier(.2, .8, .2, 1), content-visibility 0.35s allow-discrete; }
+    .skyx-os-row[open]::details-content { block-size: auto; }
+  }
   .skyx-os-row ul { display: grid; gap: 0.5rem; margin: 0; padding: 0.1rem 0 1.1rem calc(5.5rem + 1.2rem); list-style: none; }
   .skyx-os-row li { position: relative; color: var(--color-muted); font-size: 0.92rem; line-height: 1.55; text-wrap: pretty; }
   .skyx-os-row li::before { content: ""; position: absolute; left: -0.9rem; top: 0.68em; width: 4px; height: 4px; border-radius: 50%; background: rgba(230, 244, 247, 0.35); }
@@ -276,23 +284,19 @@ const ups = [
 </style>
 
 <script>
-  import { gsap } from "gsap";
-  import { ScrollTrigger } from "gsap/ScrollTrigger";
-  gsap.registerPlugin(ScrollTrigger);
-
   const root = document.querySelector<HTMLElement>(".skyx")!;
-  gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
-    const t = gsap.from(root.querySelectorAll(".skyx-line"), {
-      yPercent: 40, opacity: 0, duration: 1.1, ease: "expo.out", stagger: 0.12,
-      scrollTrigger: { trigger: root, start: "top 75%", once: true },
-    });
-    return () => t.revert();
-  });
+  // the closing headline rises in once it's a quarter of the way up the screen. An
+  // IntersectionObserver, not a ScrollTrigger: sections above size themselves late
+  // (content-visibility), which left a precomputed start point out of reach.
+  const io = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    io.disconnect();
+    root.classList.add("is-in");
+  }, { rootMargin: "0px 0px -25% 0px" });
+  io.observe(root);
 
-  // the visitor's own install notes start open; "Install notes" links open theirs on the way
+  // the notes stay folded (the visitor's own system is listed first); "Install notes" links open theirs
   const rows = [...root.querySelectorAll<HTMLDetailsElement>(".skyx-os-row")];
-  const os = document.documentElement.dataset.skyOs;
-  rows.find((d) => d.classList.contains(`skyx-os--${os}`))?.setAttribute("open", "");
   const openFor = (hash: string) => {
     const d = rows.find((r) => `#${r.id}` === hash);
     if (d) d.open = true;

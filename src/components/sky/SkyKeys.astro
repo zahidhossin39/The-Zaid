@@ -9,39 +9,37 @@ const OS: { id: "windows" | "mac" | "linux"; name: string; rows: Row[]; foot: st
   {
     id: "windows", name: "Windows",
     rows: [
-      { what: "Capture an area", keys: [["PrtSc"], ["Ctrl", "PrtSc"]], sep: "or", note: "the second while the Snipping Tool owns PrtSc (Windows 11's default)" },
-      { what: "Grab text only", keys: [["Ctrl", "PrtSc"], ["Ctrl", "Shift", "PrtSc"]], sep: "or", note: "the second while the Snipping Tool owns PrtSc" },
-      { what: "Record the screen", keys: [["Ctrl", "Alt", "R"]], note: "the same keys stop it" },
+      { what: "Capture an area", keys: [["PrtSc"], ["Ctrl", "PrtSc"]], sep: "or" },
+      { what: "Grab text only", keys: [["Ctrl", "PrtSc"], ["Ctrl", "Shift", "PrtSc"]], sep: "or" },
+      { what: "Record the screen", keys: [["Ctrl", "Alt", "R"]] },
       { what: "Pause recording", keys: [["Ctrl", "Alt", "P"]] },
-      { what: "Capture with one key", keys: [["Right Ctrl"], ["Right Ctrl"]], note: "double-tap, once it's on in Settings" },
     ],
-    foot: "Settings shows which keys are active and lets you change any of them.",
+    foot: "The second keys apply while the Snipping Tool has PrtSc.",
   },
   {
     id: "mac", name: "Mac",
     rows: [
       { what: "Capture an area", keys: [["Option", "S"]] },
       { what: "Grab text only", keys: [["Option", "T"]] },
-      { what: "Capture with one key", keys: [["Right Cmd"], ["Right Cmd"]], note: "double-tap, once it's on in Settings" },
       { what: "Copy, undo, save as", keys: [["Cmd", "C"], ["Cmd", "Z"], ["Cmd", "S"]], sep: "·" },
     ],
-    foot: "Screen recording isn't on the Mac yet. Every shortcut can be changed in Settings.",
+    foot: "No screen recording on the Mac yet.",
   },
   {
     id: "linux", name: "Linux",
     rows: [
       { what: "Capture an area", keys: [["Ctrl", "PrtSc"]] },
       { what: "Grab text only", keys: [["Ctrl", "Shift", "PrtSc"]] },
-      { what: "Record the screen", keys: [["Ctrl", "Alt", "R"]], note: "X11; on Wayland use the tray" },
-      { what: "Pause recording", keys: [["Ctrl", "Alt", "P"]], note: "X11; on Wayland use the tray" },
+      { what: "Record the screen", keys: [["Ctrl", "Alt", "R"]], note: "X11" },
+      { what: "Pause recording", keys: [["Ctrl", "Alt", "P"]], note: "X11" },
     ],
-    foot: "On Wayland your desktop asks once to confirm the keys. Where it can't, bind a key to skyshot --capture in its keyboard settings.",
+    foot: "On Wayland, confirm the keys once, or bind skyshot --capture.",
   },
 ];
 const capture: [string, string][] = [
-  ["V", "Select and move"], ["D", "Pen"], ["A", "Arrow"], ["O", "Box"], ["H", "Highlighter"], ["W", "Text note"],
-  ["N", "Numbered steps"], ["B", "Blur"], ["P", "Pixelate"], ["R", "Black box"], ["S", "Smart redact"], ["T", "Read the text"],
-  ["Z", "Zoom loupe"], ["I", "Colour picker"], ["F", "Pinning on or off"], ["L", "Scrolling capture"], ["M", "Record this area"], ["Enter", "Save and copy"],
+  ["V", "Move"], ["D", "Pen"], ["A", "Arrow"], ["O", "Box"], ["H", "Highlight"], ["W", "Text"],
+  ["N", "Steps"], ["B", "Blur"], ["P", "Pixelate"], ["R", "Black box"], ["S", "Smart redact"], ["T", "Read text"],
+  ["Z", "Loupe"], ["I", "Colour"], ["F", "Pin"], ["L", "Scroll"], ["M", "Record"], ["Enter", "Save"],
 ];
 ---
 
@@ -50,7 +48,7 @@ const capture: [string, string][] = [
     <div class="skyk-copy">
       <p class="sky-eyebrow">Shortcuts</p>
       <h2 class="sky-h2" id="skyk-title">Two keys to <em>a finished shot.</em></h2>
-      <p class="sky-lead">Defaults for your system. In the capture screen, one letter picks a tool, on every system.</p>
+      <p class="sky-lead">Change any of them in Settings.</p>
     </div>
 
     <div class="skyk-panel" data-skyk>
@@ -91,7 +89,7 @@ const capture: [string, string][] = [
         <ul class="skyk-grid">
           {capture.map(([k, v]) => <li><kbd>{k}</kbd><span>{v}</span></li>)}
         </ul>
-        <p class="skyk-cap-n">Scrolling capture isn't on Wayland, and Record is on Windows and Linux. <kbd>Esc</kbd> cancels anything.</p>
+        <p class="skyk-cap-n"><kbd>Esc</kbd> cancels.</p>
       </div>
     </div>
   </div>

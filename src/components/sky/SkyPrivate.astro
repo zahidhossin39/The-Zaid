@@ -10,29 +10,30 @@ import { SECURITY_URL } from "../../scripts/sky-release";
     <div class="skyp-copy">
       <p class="sky-eyebrow">Privacy</p>
       <h2 class="sky-h2" id="skyp-title">Your screenshots <em>stay on your computer.</em></h2>
-      <p class="sky-lead">
-        No account, no tracking, no upload links. Reading text, blurring, drawing and your history all happen on
-        your computer. A redaction is burned into the pixels before the image is copied, saved or added to your
-        history.
-      </p>
+      <p class="sky-lead">No account, no tracking, no uploads. Redactions are burned into the pixels.</p>
       <p class="skyp-links">
         <a href={SECURITY_URL} target="_blank" rel="noopener noreferrer">Privacy and security notes</a>
       </p>
     </div>
 
-    <div class="skyp-log">
+    <div class="skyp-log" data-skyp-log>
       <p class="skyp-log-t"><span class="dot" aria-hidden="true"></span>Everything Sky Shot sends</p>
       <ol class="skyp-rows">
         <li>
           <span class="skyp-k">Update check</span>
-          <span class="skyp-v">A small file (<code>latest.json</code>) from GitHub, a few seconds after start and when you press Check for updates. Nothing about you or your shots goes with it.</span>
+          <span class="skyp-v"><code>latest.json</code> from GitHub. Nothing about you.</span>
         </li>
         <li>
           <span class="skyp-k">AI re-read <span class="sky-tag">Off</span></span>
-          <span class="skyp-v">Only if you add your own Claude or Gemini key and press the button: that one cropped, already-redacted image, to the provider you picked. The key stays in your system's keychain.</span>
+          <span class="skyp-v">Only when you press it, with your own key: one redacted image.</span>
         </li>
       </ol>
-      <p class="skyp-never"><b>Never sent:</b> your screenshots, the text in them, your history, usage data.</p>
+      <div class="skyp-never">
+        <b>Never sent</b>
+        <ul>
+          <li>Screenshots</li><li>Their text</li><li>History</li><li>Usage data</li>
+        </ul>
+      </div>
     </div>
   </div>
 </section>
@@ -65,14 +66,53 @@ import { SECURITY_URL } from "../../scripts/sky-release";
   .skyp-log-t { display: flex; align-items: center; gap: 0.55rem; margin: 0; font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--sky-teal); }
   .skyp-log-t .dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #4ade80; box-shadow: 0 0 10px rgba(74, 222, 128, 0.7); }
   .skyp-rows { display: grid; margin: 0.9rem 0 0; padding: 0; list-style: none; counter-reset: r; }
-  .skyp-rows li { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 1rem; padding: 0.85rem 0; border-top: 1px solid var(--sky-line); }
+  .skyp-rows li { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 1rem; padding: 0.85rem 0; border-top: 1px solid var(--sky-line); }
   .skyp-k { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-weight: 600; }
   .skyp-v { color: var(--color-muted); line-height: 1.55; text-wrap: pretty; }
   .skyp-v code { font-family: var(--font-mono); font-size: 0.85em; color: var(--color-text); }
-  .skyp-never { margin: 0; padding-top: 0.85rem; border-top: 1px solid var(--sky-line); color: var(--color-muted); }
+  .skyp-never { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding-top: 0.85rem; border-top: 1px solid var(--sky-line); }
   .skyp-never b { color: var(--color-text); font-weight: 600; }
+  .skyp-never ul { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
+  .skyp-never li { position: relative; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.2rem 0.7rem 0.2rem 0.5rem; border-radius: 999px; border: 1px solid var(--sky-line); color: var(--color-text); font-size: 0.84rem; }
+  /* a small "blocked" sign on each: none of these leave the computer */
+  .skyp-never li::after {
+    content: "";
+    order: -1;
+    flex: none;
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    border: 1.5px solid #ff7a7a;
+    background: linear-gradient(45deg, transparent calc(50% - 0.75px), #ff7a7a calc(50% - 0.75px), #ff7a7a calc(50% + 0.75px), transparent calc(50% + 0.75px));
+  }
+
+  /* motion, once in view: the log writes its rows, then the "never" items are struck out */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .skyp-log:not(.is-in) :is(.skyp-rows li, .skyp-never) { opacity: 0; transform: translateX(-8px); }
+    :global(html.js) .skyp-log:not(.is-in) .skyp-never li::after { transform: scale(0) rotate(-90deg); }
+    .skyp-rows li, .skyp-never { transition: opacity 0.5s ease, transform 0.6s cubic-bezier(.2, .8, .2, 1); }
+    .skyp-rows li:nth-child(2) { transition-delay: 0.25s; }
+    .skyp-never { transition-delay: 0.5s; }
+    .skyp-never li::after { transition: transform 0.45s cubic-bezier(.3, 1.4, .5, 1); }
+    .skyp-never li:nth-child(1)::after { transition-delay: 0.9s; }
+    .skyp-never li:nth-child(2)::after { transition-delay: 1.02s; }
+    .skyp-never li:nth-child(3)::after { transition-delay: 1.14s; }
+    .skyp-never li:nth-child(4)::after { transition-delay: 1.26s; }
+  }
 
   @media (max-width: 480px) {
     .skyp-rows li { grid-template-columns: minmax(0, 1fr); gap: 0.3rem; }
   }
 </style>
+
+<script>
+  const log = document.querySelector<HTMLElement>("[data-skyp-log]");
+  if (log) {
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      log.classList.add("is-in");
+    }, { threshold: 0.4 });
+    io.observe(log);
+  }
+</script>

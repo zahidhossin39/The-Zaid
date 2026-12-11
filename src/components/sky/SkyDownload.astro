@@ -50,13 +50,11 @@ const early = `(function(){var r=document.documentElement;if(!r.dataset.skyOs)tr
 
   <!-- one line under the button: free and open source, then the one thing to know on this OS -->
   <p class="skydl-caveats" data-sky-done-hide>
-    <span class="skydl-oss">Free and <a href={SOURCE_URL} target="_blank" rel="noopener noreferrer">open source (MIT)</a>.</span>{" "}
-    <span class="skydl-caveat skydl-caveat--windows">Not code-signed yet, so Windows may warn you: choose <b>More info</b>, then <b>Run anyway</b>. <a href="#install-windows">Install notes</a></span>
-    <span class="skydl-caveat skydl-caveat--mac"><span class="skydl-early">Early</span> One build for Apple Silicon and
-      Intel. Not notarized yet, so macOS asks you to choose <b>Open Anyway</b> once, unless you use Homebrew. <a href="#install-mac">Install notes</a></span>
-    <span class="skydl-caveat skydl-caveat--linux"><span class="skydl-early">Early</span> x86_64. The install command
-      picks the .deb, .rpm or AppImage for you. <a href="#install-linux">Install notes</a></span>
-    <span class="skydl-caveat skydl-caveat--any">Before you install, read <a href="#install">the notes for your system</a>.</span>
+    <span class="skydl-oss"><a href={SOURCE_URL} target="_blank" rel="noopener noreferrer">Open source</a>.</span>{" "}
+    <span class="skydl-caveat skydl-caveat--windows">Unsigned for now: choose <b>More info</b>, <b>Run anyway</b>. <a href="#install-windows">Install notes</a></span>
+    <span class="skydl-caveat skydl-caveat--mac"><span class="skydl-early">Early</span> Not notarized: choose <b>Open Anyway</b> once. <a href="#install-mac">Install notes</a></span>
+    <span class="skydl-caveat skydl-caveat--linux"><span class="skydl-early">Early</span> x86_64. <a href="#install-linux">Install notes</a></span>
+    <span class="skydl-caveat skydl-caveat--any"><a href="#install">Install notes</a></span>
   </p>
 
   <div class="skydl-others">
@@ -68,7 +66,7 @@ const early = `(function(){var r=document.documentElement;if(!r.dataset.skyOs)tr
 
   <!-- phones: Sky Shot is a desktop app, so the page sends itself to a computer -->
   <div class="skydl-phone">
-    <p class="skydl-note">Sky Shot is a desktop app for Windows, Mac and Linux. There's no phone version.</p>
+    <p class="skydl-note">A desktop app. There's no phone version.</p>
     <ul>
       <li><a href={ALL_RELEASES_URL} target="_blank" rel="noopener noreferrer">All downloads on GitHub</a></li>
       <li><a href={ISSUES_URL} target="_blank" rel="noopener noreferrer">Questions? Ask on GitHub</a></li>

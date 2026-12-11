@@ -22,23 +22,19 @@ const tracks = [
     <div class="skyrec-copy">
       <p class="sky-eyebrow">Screen recording</p>
       <h2 class="sky-h2" id="skyrec-title">Record the screen. <em>Keep it clear.</em></h2>
-      <p class="sky-lead">
-        Press <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>R</kbd>, drag an area, click a window or press <kbd>Enter</kbd>
-        for the whole screen. Nothing sits on top of your work while it records: a dot on the tray icon shows
-        it's running, and <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>P</kbd> pauses.
-      </p>
+      <p class="sky-lead"><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>R</kbd>, pick an area, and nothing sits on top of your work.</p>
       <ul class="skyrec-facts">
-        <li><b>Light on your computer.</b> It uses the graphics chip's video encoder when there is one. Built for NVIDIA, AMD and Intel; tested on Intel so far.</li>
-        <li><b>Three audio tracks.</b> A mix, plus your mic and the PC sound apart, for editing.</li>
-        <li><b>Safe if something crashes.</b> A cut-off recording is recovered the next time it starts.</li>
-        <li><b>An MP4, ready to paste.</b> Saved to Videos and copied as a file, for a chat or an upload.</li>
+        <li>GPU encoding</li>
+        <li>Mic and PC sound apart</li>
+        <li>Crash recovery</li>
+        <li>MP4, copied to paste</li>
       </ul>
       <dl class="skyrec-os">
-        <div class="ok"><dt>Windows</dt><dd>since 1.3.0</dd></div>
-        <div class="test"><dt>Linux</dt><dd>test build, 1.5.0</dd></div>
+        <div class="ok"><dt>Windows</dt><dd>since 1.3</dd></div>
+        <div class="test"><dt>Linux</dt><dd>test build</dd></div>
         <div class="no"><dt>Mac</dt><dd>not yet</dd></div>
       </dl>
-      <p class="skyrec-note">On Linux it records on X11 and Wayland. On Wayland, start and pause it from the tray for now: the keys aren't there yet.</p>
+      <p class="skyrec-note">On Wayland, start and pause from the tray.</p>
     </div>
 
     <figure class="skyrec-fig" aria-hidden="true" data-skyrec>
@@ -83,13 +79,12 @@ const tracks = [
     gap: clamp(2rem, 5vw, 4.5rem);
     align-items: center;
   }
-  .skyrec-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem 1.4rem; margin: 1.4rem 0 0; padding: 0; list-style: none; }
-  .skyrec-facts li { position: relative; padding-left: 1.1rem; color: var(--color-muted); font-size: 0.88rem; line-height: 1.5; text-wrap: pretty; }
-  .skyrec-facts b { display: block; }
-  .skyrec-facts li::before { content: ""; position: absolute; left: 0; top: 0.55em; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: #ff5d5d; }
-  .skyrec-facts b { color: var(--color-text); font-weight: 600; }
+  /* what you get, as plain labels; the OS pills below carry the borders */
+  .skyrec-facts { display: grid; grid-template-columns: repeat(2, max-content); gap: 0.55rem 2rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
+  .skyrec-facts li { position: relative; padding-left: 1.1rem; color: var(--color-text); font-size: 0.95rem; line-height: 1.45; }
+  .skyrec-facts li::before { content: ""; position: absolute; left: 0; top: 50%; width: 0.45rem; height: 0.45rem; margin-top: -0.225rem; border-radius: 50%; background: #ff5d5d; }
 
-  .skyrec-os { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.4rem 0 0; }
+  .skyrec-os { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.5rem 0 0; }
   .skyrec-os > div { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.35rem 0.8rem; border-radius: 999px; border: 1px solid var(--sky-line); background: rgba(196, 226, 235, 0.04); font-size: 0.86rem; }
   .skyrec-note { margin: 0.7rem 0 0; color: var(--color-muted); font-size: 0.84rem; line-height: 1.5; }
   .skyrec-os dt { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; }
@@ -169,6 +164,11 @@ const tracks = [
   [data-skyrec].is-playing .rc-corner { animation: rc-corner 0.6s cubic-bezier(.2, .8, .2, 1) both; }
   [data-skyrec].is-playing .rc-card { animation: rc-card 0.5s cubic-bezier(.2, .8, .2, 1) 0.5s both; }
   [data-skyrec].is-playing .rc-dot { animation: rc-dot 1s ease-in-out 0.3s 3; }
+  /* something happens in the recorded area: the pointer moves and a line is typed */
+  [data-skyrec].is-playing .rc-ptr { animation: rc-ptr 2.6s cubic-bezier(.45, 0, .3, 1) 0.4s both; }
+  [data-skyrec].is-playing .rc-code span:last-child { animation: rc-type 1.2s steps(10) 1.6s both; }
+  @keyframes rc-ptr { 0% { transform: translate(-120px, -70px); } 55% { transform: translate(-30px, -10px); } 100% { transform: none; } }
+  @keyframes rc-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
   @keyframes rc-bar { from { transform: scaleY(0.05); } }
   @keyframes rc-corner { from { opacity: 0; transform: scale(1.6); } }
   @keyframes rc-card { from { opacity: 0; transform: translateY(12px); } }
@@ -178,7 +178,7 @@ const tracks = [
     .skyrec-inner { grid-template-columns: minmax(0, 1fr); }
     .skyrec-copy { max-width: 40rem; }
   }
-  @media (max-width: 560px) {
+  @media (max-width: 400px) {
     .skyrec-facts { grid-template-columns: minmax(0, 1fr); }
   }
   @media (max-width: 480px) {

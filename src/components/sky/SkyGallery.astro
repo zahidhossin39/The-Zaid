@@ -20,11 +20,7 @@ const chips = ["invoice", "gate", "error"];
         <p class="sky-eyebrow">Gallery</p>
         <h2 class="sky-h2" id="skyg-title">Find any shot <em>by a word in it.</em></h2>
       </div>
-      <p class="sky-lead">
-        Each shot is read once, on your computer, so "invoice" finds the invoice. Recordings sit next to your
-        shots. Star one to keep it forever; the rest go after 30 days, or when you choose. Text under a
-        redaction is never stored.
-      </p>
+      <p class="sky-lead">Every shot is read once, on your computer. Search what it says.</p>
     </div>
 
     <div class="skyg-app" data-skyg>
@@ -32,7 +28,7 @@ const chips = ["invoice", "gate", "error"];
         <label class="skyg-search">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg>
           <span class="sr-only">Search the text in these screenshots</span>
-          <input type="search" placeholder="Search text in your screenshots…" autocomplete="off" spellcheck="false" data-skyg-q />
+          <input type="search" placeholder="Search your screenshots…" autocomplete="off" spellcheck="false" data-skyg-q />
         </label>
         <div class="skyg-chips" aria-label="Try a search">
           {chips.map((c) => <button type="button" data-skyg-chip={c}>{c}</button>)}
@@ -140,6 +136,10 @@ const chips = ["invoice", "gate", "error"];
   .skyg-meta { display: flex; align-items: baseline; justify-content: space-between; gap: 0.4rem; padding: 0 0.15rem; font-size: 0.78rem; }
   .skyg-meta b { font-weight: 600; }
   .skyg-meta span { color: #5b6669; font-size: 0.72rem; white-space: nowrap; }
+  /* the text inside a shot shows only when a search finds it */
+  .skyg-app:not(.is-searching) .skyg-snip { display: none; }
+  .skyg-shot { animation: skyg-in 0.35s cubic-bezier(.2, .8, .2, 1) both; }
+  @keyframes skyg-in { from { opacity: 0; transform: translateY(6px) scale(0.98); } }
   .skyg-snip { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; padding: 0 0.15rem; color: #3f484a; font-size: 0.72rem; line-height: 1.4; }
   .skyg-snip :global(mark) { background: #ffdd8a; color: #171d1e; border-radius: 2px; padding: 0 1px; }
   .skyg-empty { margin: 1rem 0 0.3rem; color: #3f484a; font-size: 0.9rem; text-align: center; }
@@ -178,6 +178,7 @@ const chips = ["invoice", "gate", "error"];
   const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const plain = new Map(items.map((li) => [li, li.querySelector<HTMLElement>("[data-skyg-snip]")!.textContent || ""]));
   let t: number | undefined;
+  let auto = false;
 
   // like the app: every word must appear, any order, any case; matches are marked in the snippet
   const run = () => {
@@ -194,14 +195,42 @@ const chips = ["invoice", "gate", "error"];
       snip.innerHTML = esc(text).replace(re, "<mark>$1</mark>");
     }
     empty.hidden = n > 0;
+    app.classList.toggle("is-searching", words.length > 0);
     window.clearTimeout(t);
+    if (auto) return; // the opening demo types on its own; no announcements for it
     t = window.setTimeout(() => {
       live.textContent = !words.length ? `Showing all ${items.length} shots.` : n ? `${n} ${n === 1 ? "shot matches" : "shots match"}.` : "No shot has that word.";
     }, 400);
   };
-  q.addEventListener("input", run);
+  q.addEventListener("input", () => { stopAuto(); run(); });
+
+  // once, when the gallery comes into view: the search box types "invoice" by itself,
+  // shows the match, then clears. Any touch of the gallery stops it.
+  let timers: number[] = [];
+  const stopAuto = () => {
+    if (!auto) return;
+    timers.forEach((x) => window.clearTimeout(x));
+    timers = [];
+    auto = false;
+  };
+  app.addEventListener("pointerdown", stopAuto);
+  app.addEventListener("focusin", stopAuto);
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      if (q.value) return;
+      auto = true;
+      const word = "invoice";
+      const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(() => { if (auto) fn(); }, ms));
+      [...word].forEach((_, i) => at(500 + i * 85, () => { q.value = word.slice(0, i + 1); run(); }));
+      at(500 + word.length * 85 + 1900, () => { q.value = ""; run(); auto = false; });
+    }, { threshold: 0.6 });
+    io.observe(app);
+  }
   app.querySelectorAll<HTMLButtonElement>("[data-skyg-chip]").forEach((b) =>
     b.addEventListener("click", () => {
+      stopAuto();
       q.value = q.value.trim().toLowerCase() === b.dataset.skygChip ? "" : b.dataset.skygChip!;
       run();
     })

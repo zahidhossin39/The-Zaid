@@ -5,12 +5,12 @@
 // view; the tool buttons draw their mark again. No JS / reduced motion: the
 // finished drawing.
 const tools = [
-  { id: "pen", key: "D", name: "Pen", note: "Hold still and a rough circle snaps clean." },
-  { id: "arrow", key: "A", name: "Arrow", note: "Point at the one thing." },
-  { id: "box", key: "O", name: "Box", note: "An outline, inside stays readable." },
-  { id: "mark", key: "H", name: "Highlighter", note: "Blends like a marker." },
-  { id: "note", key: "W", name: "Text", note: "A note you can edit later." },
-  { id: "steps", key: "N", name: "Steps", note: "Delete one, the rest renumber." },
+  { id: "steps", key: "N", name: "Steps" },
+  { id: "box", key: "O", name: "Box" },
+  { id: "mark", key: "H", name: "Highlighter" },
+  { id: "pen", key: "D", name: "Pen" },
+  { id: "note", key: "W", name: "Text" },
+  { id: "arrow", key: "A", name: "Arrow" },
 ] as const;
 ---
 
@@ -18,7 +18,7 @@ const tools = [
   <div class="skya-inner">
     <figure class="skya-fig">
       <svg class="skya-svg" viewBox="0 0 640 400" role="img" aria-labelledby="skya-alt" data-skya-svg>
-        <title id="skya-alt">A settings screen marked up as a how-to: step 1 on Wi-Fi in the sidebar, a box around the Wi-Fi switch, step 2 and a yellow highlight on the network name, a pen circle around Show, and an arrow from the note "Save last" to the Save button, marked step 3.</title>
+        <title id="skya-alt">A settings screen marked up as a how-to: numbered steps, a box around the Wi-Fi switch, a highlight on the network name, a pen circle around Show, and an arrow from the note "Save last" to the Save button.</title>
         <defs>
           <linearGradient id="skya-wall" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stop-color="#0f3442" /><stop offset="0.7" stop-color="#2a5f68" /><stop offset="1" stop-color="#9c825a" />
@@ -62,7 +62,11 @@ const tools = [
         <g class="skya-marks">
           <rect class="m m-mark" data-mark="mark" x="432" y="188" width="96" height="24" rx="3" fill="#ffd400" opacity="0.55" style="mix-blend-mode: multiply" />
           <rect class="m m-box" data-mark="box" x="503" y="129" width="60" height="36" rx="6" fill="none" stroke="#e5484d" stroke-width="3" pathLength="1" />
-          <path class="m m-pen" data-mark="pen" pathLength="1" fill="none" stroke="#e5484d" stroke-width="3.4" stroke-linecap="round" d="M549 248c-6-6-27-8-40-4-12 4-18 12-14 19 5 9 26 11 42 7 13-3 21-10 18-18-2-5-8-8-16-9" />
+          <!-- the pen: a rough loop that snaps into a clean ellipse when you hold still -->
+          <g class="m m-pen" data-mark="pen">
+            <path class="pen-rough" pathLength="1" fill="none" stroke="#e5484d" stroke-width="3.4" stroke-linecap="round" d="M549 248c-6-6-27-8-40-4-12 4-18 12-14 19 5 9 26 11 42 7 13-3 21-10 18-18-2-5-8-8-16-9" />
+            <ellipse class="pen-clean" cx="534" cy="255" rx="29" ry="14" fill="none" stroke="#e5484d" stroke-width="3.2" />
+          </g>
           <g class="m m-note" data-mark="note">
             <rect x="214" y="306" width="132" height="38" rx="8" fill="#fff4c2" stroke="#e8cf5f" />
             <text x="230" y="330" class="t-note">Save last</text>
@@ -80,17 +84,13 @@ const tools = [
     <div class="skya-copy">
       <p class="sky-eyebrow">Mark it up</p>
       <h2 class="sky-h2" id="skya-title">Point at the thing. <em>Number the steps.</em></h2>
-      <p class="sky-lead">
-        Every tool sits next to your selection, so a how-to takes seconds. The pen follows a tablet's pressure,
-        and every mark stays editable until you save: move it, recolour it or delete it.
-      </p>
-      <ul class="skya-tools" aria-label="Drawing tools">
+      <p class="sky-lead">Every mark stays editable until you save.</p>
+      <ul class="skya-tools" aria-label="Drawing tools: press one to draw its mark again">
         {tools.map((t) => (
           <li>
-            <button type="button" class="skya-tool" data-skya-tool={t.id} aria-describedby={`skya-n-${t.id}`}>
+            <button type="button" class="skya-tool" data-skya-tool={t.id}>
               <kbd>{t.key}</kbd><span class="skya-tool-name">{t.name}</span>
             </button>
-            <span class="skya-tool-note" id={`skya-n-${t.id}`}>{t.note}</span>
           </li>
         ))}
       </ul>
@@ -128,28 +128,29 @@ const tools = [
   .t-note { font-size: 15px; fill: #5a4300; font-weight: 600; font-style: italic; }
   .t-step { font-size: 14px; fill: #fff; font-weight: 700; }
 
-  .skya-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.35rem 1rem; margin: 1.4rem 0 0; padding: 0; list-style: none; }
-  .skya-tools li { display: grid; gap: 0; align-content: start; }
+  .skya-tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; max-width: 30rem; margin: 1.6rem 0 0; padding: 0; list-style: none; }
+  .skya-tools li { display: grid; }
   .skya-tool {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 0.55rem;
-    justify-self: start;
     min-height: 44px;
-    padding: 0 0.8rem 0 0.45rem;
-    margin-left: -0.45rem;
-    border: 0;
-    border-radius: 10px;
-    background: none;
+    padding: 0 0.8rem 0 0.55rem;
+    border: 1px solid var(--sky-line);
+    border-radius: 12px;
+    background: rgba(196, 226, 235, 0.03);
     color: var(--color-text);
     font: 600 0.95rem/1 var(--font-sans);
     cursor: pointer;
     transition: background 0.2s ease;
   }
-  .skya-tool:hover, .skya-tool.is-on { background: rgba(255, 181, 60, 0.1); }
+  .skya-tool:hover, .skya-tool.is-on { background: rgba(255, 181, 60, 0.1); border-color: rgba(255, 181, 60, 0.4); }
+  /* while the opening drawing plays, each tool lights up as its mark appears */
+  .skya-tool.is-drawing { border-color: rgba(255, 181, 60, 0.55); background: rgba(255, 181, 60, 0.08); }
   .skya-tool:focus-visible { outline: 2px solid var(--sky-amber); outline-offset: 1px; }
   .skya-tool kbd { color: var(--sky-amber); border-color: rgba(255, 181, 60, 0.4); }
-  .skya-tool-note { color: var(--color-muted); font-size: 0.86rem; line-height: 1.5; text-wrap: pretty; }
+  .pen-rough { opacity: 0; }
 
   /* the drawing animates only with JS; JS sets these start states itself */
   .skya-marks .m { transition: opacity 0.3s ease; }
@@ -159,8 +160,8 @@ const tools = [
     .skya-inner { grid-template-columns: minmax(0, 1fr); }
     .skya-copy { order: -1; max-width: 40rem; }
   }
-  @media (max-width: 480px) {
-    .skya-tools { grid-template-columns: minmax(0, 1fr); }
+  @media (max-width: 380px) {
+    .skya-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 </style>
 
@@ -181,8 +182,15 @@ const tools = [
     const draw = (id: string): gsap.core.Timeline => {
       const el = mark(id);
       const tl = gsap.timeline();
-      if (id === "pen" || id === "arrow" || id === "box") {
-        tl.fromTo(el, { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: id === "pen" ? 0.7 : 0.55, ease: "power2.inOut" });
+      if (id === "pen") {
+        // drawn by hand, then it snaps into a clean ellipse
+        const rough = el.querySelector(".pen-rough")!, clean = el.querySelector(".pen-clean")!;
+        tl.set(rough, { opacity: 1 })
+          .fromTo(rough, { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.7, ease: "power2.inOut" })
+          .fromTo(clean, { opacity: 0, scale: 1.08, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, "+=0.25")
+          .to(rough, { opacity: 0, duration: 0.2 }, "<");
+      } else if (id === "arrow" || id === "box") {
+        tl.fromTo(el, { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.55, ease: "power2.inOut" });
       } else if (id === "mark") {
         tl.fromTo(el, { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 0.5, ease: "power2.out" });
       } else if (id === "note") {
@@ -196,7 +204,13 @@ const tools = [
     if (!still) {
       // start blank, then draw the whole how-to once when it scrolls into view
       const all = gsap.timeline({ paused: true });
-      ORDER.forEach((id, i) => all.add(draw(id), i * 0.42));
+      const btn = (id: string) => document.querySelector(`[data-skya-tool="${id}"]`);
+      ORDER.forEach((id, i) => {
+        all.add(draw(id), i * 0.42);
+        // the matching tool lights up while its mark draws
+        all.call(() => btn(id)?.classList.add("is-drawing"), undefined, i * 0.42 + 0.01);
+        all.call(() => btn(id)?.classList.remove("is-drawing"), undefined, i * 0.42 + 0.6);
+      });
       all.progress(0).pause();
       const io = new IntersectionObserver(([e]) => {
         if (!e.isIntersecting) return;

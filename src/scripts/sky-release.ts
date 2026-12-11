@@ -226,20 +226,20 @@ export function doneSteps(os: Desktop, file: string): { steps: string[]; note?: 
   const issues = `<a href="${ISSUES_URL}" target="_blank" rel="noopener noreferrer">tell me what breaks</a>`;
   switch (os) {
     case "windows": return { steps: [
-      `Open ${f} from your Downloads folder.`,
-      `If Windows says it protected your PC (the installer isn't code-signed yet), choose <b>More info</b>, then <b>Run anyway</b>.`,
-      `Press ${k("Ctrl", "PrtSc")} and drag an area. Where Windows doesn't keep ${k("PrtSc")} for the Snipping Tool, that key alone works; Settings shows which one is active.`,
+      `Open ${f} from Downloads.`,
+      `Windows may warn you (it's unsigned): <b>More info</b>, then <b>Run anyway</b>.`,
+      `Press ${k("Ctrl", "PrtSc")} and drag an area.`,
     ] };
     case "mac": return { steps: [
       `Open ${f} and drag Sky Shot into Applications.`,
-      `The first time you open it, macOS blocks it once (it isn't notarized yet): open <b>System Settings › Privacy &amp; Security</b> and choose <b>Open Anyway</b>.`,
-      `Press ${k("Option", "S")}. Allow <b>Screen Recording</b> when it asks. After each update, macOS asks for it again.`,
-    ], note: `Early: not much tested on a real Mac yet. If something looks off, ${issues}.` };
+      `Blocked once (not notarized): <b>System Settings › Privacy &amp; Security</b>, <b>Open Anyway</b>.`,
+      `Press ${k("Option", "S")} and allow <b>Screen Recording</b>. It asks again after each update.`,
+    ], note: `Early on the Mac. If something looks off, ${issues}.` };
     case "linux": return { steps: [
-      `Run <code>chmod +x</code> on ${f}, then open it. Or use the install command below, which picks the .deb or .rpm for your distro.`,
-      `Press ${k("Ctrl", "PrtSc")}. On Wayland your desktop asks once to confirm the keys; where it can't, bind a key to <code>skyshot --capture</code>.`,
-      `On GNOME, the tray icon needs the <b>AppIndicator</b> extension.`,
-    ], note: `Early: not much tested on real Linux desktops yet. If something looks off, ${issues}.` };
+      `Run <code>chmod +x</code> on ${f}, then open it.`,
+      `Press ${k("Ctrl", "PrtSc")}. On Wayland, confirm the keys once.`,
+      `GNOME's tray icon needs the <b>AppIndicator</b> extension.`,
+    ], note: `Early on Linux. If something looks off, ${issues}.` };
   }
 }
 
@@ -373,7 +373,7 @@ function fillOthers(os: OS | null, d: Pick) {
   const hero: Link[] =
     os === "windows" ? [L.mac, L.linux]
     : os === "mac" ? [L.windows, L.linux]
-    : os === "linux" ? [...(deb ? [{ ...L.deb, label: "Debian / Ubuntu (.deb)" }] : []), ...(rpm ? [{ ...L.rpm, label: "Fedora / openSUSE (.rpm)" }] : []), L.windows, L.mac]
+    : os === "linux" ? [...(deb ? [{ ...L.deb, label: ".deb" }] : []), ...(rpm ? [{ ...L.rpm, label: ".rpm" }] : []), L.windows, L.mac]
     : [L.windows, L.mac, L.linux];
   // a file link gets the same "Your download has started" steps, for its own system
   const li = (o: Link) => `<li><a href="${esc(o.href)}"${o.os ? ` download data-sky-file-os="${o.os}"` : ""}>${esc(o.label)}</a></li>`;
